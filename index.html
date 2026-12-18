@@ -264,7 +264,7 @@ function drawFighter(c,p,portrait=false){
  if(!portrait&&p.dodge){c.globalAlpha=.6;c.strokeStyle='#d9faff';c.lineWidth=3;c.beginPath();c.ellipse(0,-6,38,48,0,0,Math.PI*2);c.stroke()}
  c.restore()
 }
-function playerLabel(p){return p.i===0?'P1':mode==='local'?'P2':mode==='training'?'ALVO':'CPU '+p.i}
+function playerLabel(p){return fighterShortName(p)}
 function draw(dt){
  updateCamera(dt);ctx.clearRect(0,0,W,H);scenery(ctx);
  ctx.save();if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.82;if(shake<.2)shake=0}
