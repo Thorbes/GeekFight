@@ -68,7 +68,7 @@ function stage(c){platforms.forEach(p=>{let {x,y,w,main}=p,h=main?48:20;const gr
  });
 }
 function spawnX(i){return mode==='teams'||mode==='ffa'?[365,915,505,775][i]:[445,835][i]}
-function makePlayer(i){return {i,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:100,stocks:3,ground:false,platform:null,jumps:2,recovery:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,combo:0,comboT:0,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
+function makePlayer(i){return {i,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:100,stocks:3,ground:false,platform:null,jumps:2,recovery:false,recoveryUsed:false,gcWindow:0,chaseWindow:0,chaseDodge:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,combo:0,comboT:0,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
 function team(p){return mode==='teams'?p.i%2:p.i}function enemies(p,q){return p!==q&&team(p)!==team(q)}function teamColor(p){return mode==='teams'?(team(p)===0?'#67e4ff':'#ff9474'):palette[p.i].accent}
 function damageColor(d){const stops=[[0,[245,248,255]],[45,[255,225,83]],[90,[255,143,50]],[140,[245,45,58]],[195,[125,21,40]],[270,[21,14,25]]];for(let i=1;i<stops.length;i++){if(d<=stops[i][0]){let [a,c]=stops[i-1],[b,e]=stops[i],t=clamp((d-a)/(b-a),0,1);return 'rgb('+c.map((n,j)=>Math.round(lerp(n,e[j],t))).join(',')+')'}}return '#150e19'}
 function buildHUD(){const r=$('roster');r.innerHTML='';[...players].sort((a,b)=>mode==='teams'?team(a)-team(b):a.i-b.i).forEach(p=>{const d=document.createElement('div');d.className='combat-card';d.id='card'+p.i;d.style.setProperty('--team',teamColor(p));let tag=p.i===0?'P1':mode==='local'&&p.i===1?'P2':mode==='training'?'ALVO':'CPU '+p.i;if(mode==='teams')tag+=' · '+(team(p)===0?'AZUL':'VERM.');d.innerHTML='<div class="portrait"><canvas id="portrait'+p.i+'" width="72" height="72"></canvas></div><div class="name">'+palette[p.i].name+'</div><div class="tag">'+tag+'</div><div class="stocks" id="stocks'+p.i+'"></div>';r.append(d);let c=$('portrait'+p.i).getContext('2d');c.translate(36,55);c.scale(1.12,1.12);drawFighter(c,{...p,x:0,y:0,facing:p.i%2?-1:1},true)})}
@@ -89,22 +89,30 @@ function burst(x,y,color,n=12,vel=5){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2
 function input(p){if(p.i!==0&&!(p.i===1&&mode==='local'))return bot(p);let k=bindings[p.i];return {x:Number(keys.has(k[1]))-Number(keys.has(k[0])),up:keys.has(k[2]),down:keys.has(k[3]),jump:pressed.has(k[7]),light:pressed.has(k[4]),heavy:pressed.has(k[5]),dodge:pressed.has(k[6]),dodgeHeld:keys.has(k[6])}}
 function bot(p){let q=players.filter(q=>enemies(p,q)&&!q.out&&!q.respawn).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0],o={x:0,up:false,down:false,jump:false,light:false,heavy:false,dodge:false};if(mode==='training'||!q)return o;let dx=q.x-p.x,dy=q.y-p.y,abs=Math.abs(dx);if(p.aiWait>0)p.aiWait--;if(p.aiAttack>0)p.aiAttack--;let off=p.x<320||p.x>960;if(!p.ground&&off){o.x=Math.sign(640-p.x);if((p.wall||p.vy>1&&p.jumps)&&p.aiWait===0){o.jump=true;p.aiWait=15}if(p.y>530&&p.dodgeCD===0){o.dodge=true;o.up=true}return o}
 o.x=abs>65?Math.sign(dx):0;if(p.aiWait===0&&dy<-65&&p.jumps>0){o.jump=true;p.aiWait=25}if(dy>100&&p.ground&&p.platform&&!p.platform.main)o.down=true;if(abs<115&&Math.abs(dy)<50&&p.ground&&p.aiAttack===0&&!p.attack){o.light=Math.random()<.65;o.heavy=!o.light;p.aiAttack=15+Math.random()*20;o.x=Math.sign(dx);if(Math.random()<.18)o.down=true;else if(Math.random()<.2){o.up=true;o.x=0}}if(q.attack&&abs<95&&Math.abs(dy)<55&&p.dodgeCD===0&&Math.random()<.05){o.dodge=true;o.x=p.ground?0:-Math.sign(dx)}else if(p.ground&&abs>190&&!p.dashCD&&Math.random()<.016)o.dodge=true;return o}
-function attackData(p,kind,inp){
- const air=!p.ground,dir=inp.up?'neutral':inp.down?'down':inp.x?'side':'neutral';
+function attackData(p,kind,inp,forceGround=false){
+ const air=!p.ground&&!forceGround;
+ const inputDir=inp.down?'down':inp.x?'side':'neutral';
+ // Brawlhalla's core kit has 3 ground lights, 3 ground signatures,
+ // 3 aerial lights, aerial Recovery and aerial Ground Pound (no aerial side-heavy).
+ const dir=air&&kind==='heavy'?(inputDir==='down'?'groundPound':'recovery'):inputDir;
  const groundTable={light:{neutral:[6,5,5,11,67,70,4,-7],side:[8,6,6,13,99,43,7,-3],down:[8,7,6,14,83,35,4.8,-4]},heavy:{neutral:[14,15,7,21,82,110,6,-12],side:[14,16,7,23,122,59,10,-5],down:[14,18,9,25,116,45,8,-7]}};
- const airTable={light:{neutral:[7,4,5,12,74,54,3,-8],side:[7,5,5,12,86,42,6,-3],down:[8,6,5,13,80,48,3,4]},heavy:{neutral:[13,10,6,19,90,72,5,-12],side:[13,11,6,20,108,48,9,-4],down:[13,12,7,22,96,56,5,8]}};
+ const airTable={light:{neutral:[7,4,5,12,74,54,3,-8],side:[7,5,5,12,86,42,6,-3],down:[8,6,5,13,80,48,3,4]},heavy:{recovery:[13,10,6,19,90,72,5,-12],groundPound:[13,12,7,22,96,56,5,8]}};
  let [damage,start,active,end,reach,height,kx,ky]=(air?airTable:groundTable)[kind][dir];
  if(p.i%2===1){start+=kind==='light'?0:3;end+=2;reach+=kind==='light'?-7:10;kx+=1;ky-=.5}else{reach+=8;end-=2}
- return {type:kind,kind,dir,damage,start,active,end,reach,height,kx,ky,t:0,hit:false,air,hitIds:new Set()};
+ return {type:kind,kind,dir,damage,start,active,end,reach,height,kx,ky,t:0,hit:false,air,gravityCancel:forceGround,hitIds:new Set()};
 }
-function startAttack(p,kind,inp){
+function startAttack(p,kind,inp,forceGround=false){
  if(p.stun||p.attack||p.cooldown||p.dodge||p.respawn)return;
- if(!p.ground&&p.cooldown>0)return;
- if(inp.x)p.facing=inp.x;
+ if(inp.x&&!forceGround)p.facing=inp.x;
  p.dash=0;p.dashWindow=0;p.sprint=false;
- p.attack=attackData(p,kind,inp);
- if(p.attack.air)p.cooldown=12;
+ p.attack=attackData(p,kind,inp,forceGround);
  if(p.attack.dir==='side')p.vx+=p.facing*(kind==='heavy'?4:2.5);
+ if(p.attack.dir==='recovery'){
+  const exhausted=p.recoveryUsed;
+  p.vy=exhausted?-5.5:-11.5;p.vx*=.78;p.recoveryUsed=true;p.attack.damage+=exhausted?2:0;
+  p.attack.ky=-10;
+ }
+ if(p.attack.dir==='groundPound'){p.vx*=.45;p.vy=13;p.attack.ky=12}
  audio('swing');
 }
 
@@ -112,7 +120,8 @@ function hitbox(p){
  let a=p.attack;if(!a)return null;
  let x=p.x+p.facing*(a.reach*.46+6),y=p.y-4;
  if(a.dir==='neutral'){x=p.x+p.facing*(a.air?17:13);y=p.y-(a.air?43:34)}
- else if(a.dir==='down'){x=p.x+p.facing*(a.air?19:15);y=p.y+(a.air?24:15)}
+ else if(a.dir==='down'||a.dir==='groundPound'){x=p.x+p.facing*(a.air?19:15);y=p.y+(a.air?24:15)}
+ else if(a.dir==='recovery'){x=p.x+p.facing*5;y=p.y-48}
  else if(a.air)y=p.y-7;
  return {x,y,w:a.reach,h:a.height};
 }
@@ -120,11 +129,11 @@ function hits(p,q){let a=p.attack;if(!a||a.hitIds.has(q.i)||!enemies(p,q)||a.t<a
 function strike(p,q){let a=p.attack;a.hitIds.add(q.i);a.hit=true;q.health-=a.damage;let accumulated=100-q.health;let power=1+accumulated*.015; // unlimited negative life; knockback continues to scale
  q.vx=a.kx*p.facing*power;q.vy=a.ky*power;q.stun=Math.round(clamp(10+accumulated*.09+a.damage*.35,12,48));q.ground=false;q.platform=null;q.flash=10;q.attack=null;q.dodge=0;q.dash=0;q.dashWindow=0;q.dashJump=0;q.sprint=false;q.wall=0;q.wallLock=0;q.jumps=Math.max(q.jumps,1);p.combo=p.comboT>0?p.combo+1:1;p.comboT=75;if(p.combo>1)floaters.push({x:p.x,y:p.y-70,text:p.combo+' HITS',life:48,color:palette[p.i].accent});burst(q.x,q.y,palette[p.i].accent,19,9);burst(q.x,q.y,'#fff2d0',7,11);rings.push({x:q.x,y:q.y,r:9,life:15,color:palette[p.i].accent});hitStop=a.kind==='light'?3:6;shake=a.kind==='light'?5:10;audio('hit');updateHUD()}
 function knockOut(p){if(p.respawn||p.out)return;let color=palette[p.i].accent;let x=clamp(p.x,35,W-35),y=clamp(p.y,70,H-35);burst(x,y,color,46,15);rings.push({x,y,r:30,life:28,color});shake=15;audio('ko');if(mode!=='training')p.stocks--;p.respawn=100;p.active=false;p.attack=null;p.out=p.stocks<=0&&mode!=='training';showToast('K.O.!',55);updateHUD()}
-function respawn(p){p.x=spawnX(p.i);p.y=165;p.vx=p.vy=0;p.health=100;p.jumps=2;p.recovery=true;p.stun=0;p.attack=null;p.cooldown=0;p.dodge=0;p.dodgeCD=0;p.inv=120;p.ground=false;p.active=true;p.drop=0;p.trail=[];Object.assign(p,{dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0});updateHUD()}
+function respawn(p){p.x=spawnX(p.i);p.y=165;p.vx=p.vy=0;p.health=100;p.jumps=2;p.recovery=true;p.recoveryUsed=false;p.gcWindow=0;p.chaseWindow=0;p.chaseDodge=false;p.stun=0;p.attack=null;p.cooldown=0;p.dodge=0;p.dodgeCD=0;p.inv=120;p.ground=false;p.active=true;p.drop=0;p.trail=[];Object.assign(p,{dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0});updateHUD()}
 function move(p,inp){
  if(p.respawn){p.respawn--;if(!p.respawn&&!p.out)respawn(p);return}if(p.out)return;
  const m=movement;let wasGround=p.ground,wasWall=p.wall,oldFacing=p.facing;
- ['stun','cooldown','dodgeCD','inv','drop','flash','comboT','dashCD','dashWindow','dashJump','wallLock','jumpBuffer','dodgeBuffer'].forEach(k=>p[k]=Math.max(0,p[k]-1));
+ ['stun','cooldown','dodgeCD','inv','drop','flash','comboT','dashCD','dashWindow','dashJump','wallLock','jumpBuffer','dodgeBuffer','gcWindow','chaseWindow'].forEach(k=>p[k]=Math.max(0,p[k]-1));
  if(inp.jump)p.jumpBuffer=6;
  if(inp.dodge)p.dodgeBuffer=7;
  if(inp.dodgeHeld&&p.stun)p.dodgeBuffer=7;
@@ -132,9 +141,12 @@ function move(p,inp){
  if(!p.stun&&!p.dodge){
   // Dash and dodge use the same button, but the ground dash never grants invulnerability.
   if(p.dodgeBuffer&&!p.attack){
-   if(p.ground&&inp.x&&!p.dashCD){p.dash=m.dashFrames;p.dashCD=m.dashCooldown;p.dashDir=inp.x;p.dashWindow=m.dashJumpWindow;p.sprint=true;p.vx=inp.x*(inp.x===oldFacing?m.dashSpeed:m.backdashSpeed);p.dodgeBuffer=0;burst(p.x,p.y+24,'#ddedff9a',10,4)}
-   else if(!p.wall&&p.dodgeCD===0&&(!p.ground||!inp.x)){let dx=p.ground?0:inp.x,dy=p.ground?0:inp.up?-1:inp.down?1:0;let mag=Math.hypot(dx,dy);p.dodge=wasGround?m.groundDodge:mag?m.airDodge:m.spotAir;p.dodgeCD=wasGround?m.groundDodgeCD:m.airDodgeCD;p.inv=Math.max(p.inv,p.dodge+1);p.dash=0;p.dashWindow=0;p.sprint=false;p.vx=mag?dx/mag*14:0;p.vy=mag?dy/mag*14:0;p.dodgeBuffer=0;burst(p.x,p.y,palette[p.i].accent,11,4)}
+   if(p.chaseWindow>0&&(inp.x||inp.up||inp.down)){let dx=inp.x,dy=inp.up?-1:inp.down?1:0;if(dx*p.facing<0&&dy===0)dx=0;let mag=Math.hypot(dx,dy)||1;p.dodge=17;p.inv=Math.max(p.inv,10);p.vx=dx/mag*17;p.vy=dy/mag*17;p.chaseDodge=true;p.chaseWindow=0;p.dodgeBuffer=0;}
+   else if(p.ground&&inp.x&&!p.dashCD){p.dash=m.dashFrames;p.dashCD=m.dashCooldown;p.dashDir=inp.x;p.dashWindow=m.dashJumpWindow;p.sprint=true;p.vx=inp.x*(inp.x===oldFacing?m.dashSpeed:m.backdashSpeed);p.dodgeBuffer=0;burst(p.x,p.y+24,'#ddedff9a',10,4)}
+   else if(!p.wall&&p.dodgeCD===0&&(!p.ground||!inp.x)){let dx=p.ground?0:inp.x,dy=p.ground?0:inp.up?-1:inp.down?1:0;let mag=Math.hypot(dx,dy);p.dodge=wasGround?m.groundDodge:mag?m.airDodge:m.spotAir;if(!wasGround&&!mag)p.gcWindow=18;p.dodgeCD=wasGround?m.groundDodgeCD:m.airDodgeCD;p.inv=Math.max(p.inv,p.dodge+1);p.dash=0;p.dashWindow=0;p.sprint=false;p.vx=mag?dx/mag*14:0;p.vy=mag?dy/mag*14:0;p.dodgeBuffer=0;burst(p.x,p.y,palette[p.i].accent,11,4)}
   }
+  if(p.gcWindow>0&&!p.stun&&!p.attack&&(inp.light||inp.heavy)){p.dodge=0;startAttack(p,inp.heavy?'heavy':'light',inp,true);p.gcWindow=0;}
+  if(p.dodge&&p.chaseDodge&&(inp.light||inp.heavy)){p.dodge=0;p.chaseDodge=false;startAttack(p,inp.heavy?'heavy':'light',inp);}
   if(!p.dodge){
    if(inp.x&&!p.attack&&!p.dash&&!p.wallLock)p.facing=inp.x;
    if(p.jumpBuffer&&!p.attack){
@@ -161,7 +173,7 @@ function move(p,inp){
  }
  p.x+=p.vx;p.y+=p.vy;p.ground=false;p.platform=null;p.wall=0;
  // One-way platforms: only land when crossing their top from above.
- if(p.vy>=0&&!p.drop){for(const plat of platforms){if(oldY+30<=plat.y+4&&p.y+30>=plat.y&&p.x+17>plat.x&&p.x-17<plat.x+plat.w){if(p.vy>5)burst(p.x,plat.y,'#c0cade88',5,2.5);p.y=plat.y-30;p.vy=0;p.ground=true;p.platform=plat;p.jumps=2;p.recovery=true;p.wallGrip=0;p.wallUsed=0;p.wallContact=0;p.fastFall=false;p.dashJump=0;p.cooldown=0;if(!wasGround&&p.dodgeCD>60)p.dodgeCD=60;break}}}
+ if(p.vy>=0&&!p.drop){for(const plat of platforms){if(oldY+30<=plat.y+4&&p.y+30>=plat.y&&p.x+17>plat.x&&p.x-17<plat.x+plat.w){if(p.vy>5)burst(p.x,plat.y,'#c0cade88',5,2.5);p.y=plat.y-30;p.vy=0;p.ground=true;p.platform=plat;p.jumps=2;p.recovery=true;p.recoveryUsed=false;p.wallGrip=0;p.wallUsed=0;p.wallContact=0;p.fastFall=false;p.dashJump=0;p.cooldown=0;if(!wasGround&&p.dodgeCD>60)p.dodgeCD=60;break}}}
  // Solid vertical edges below the main platform, with recovery budget to prevent unlimited wall camping.
  if(!p.ground&&!p.wallLock){
   for(const wall of wallEdges){let limit=wall.x+wall.side*19,oldOutside=(oldX-limit)*wall.side>=-4,newOutside=(p.x-limit)*wall.side;let vertical=p.y+24>wall.top+5&&p.y-20<wall.bottom;
