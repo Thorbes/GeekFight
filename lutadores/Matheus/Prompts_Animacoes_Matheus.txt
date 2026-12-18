@@ -1,0 +1,129 @@
+GEEKFIGHT — PACOTE DE ANIMACOES DO MATHEUS
+Guia de prompts para Gemini
+Arte-base oficial:
+https://github.com/Thorbes/GeekFight/blob/main/lutadores/Matheus/Base_Final.webp
+
+COMO USAR
+1. Abra a arte-base oficial e envie-a ao Gemini como referencia.
+2. Use UM prompt por vez. Cada prompt gera uma spritesheet independente.
+3. Salve cada imagem com o nome indicado.
+4. Nao substitua Base_Final.webp.
+5. Ao terminar, envie os links do GitHub para revisao. As spritesheets ainda precisarao ser recortadas e testadas no jogo.
+
+PADRAO OBRIGATORIO — COLE JUNTO COM CADA PROMPT
+Use Base_Final.webp como referencia obrigatoria. E o mesmo Matheus, nao um personagem novo. Preserve cabelo castanho escuro cacheado e volumoso, oculos retangulares, camiseta verde e preta com simbolo vermelho, calca escura, joelheiras, munhequeiras e tenis escuros. Preserve rosto, proporcoes, cores, roupas, acessorios e estilo cartoon 2D com contornos escuros e sombras ilustradas. Visao lateral 2D consistente, personagem virado para a direita. Spritesheet horizontal com quadros em celulas iguais, organizados da esquerda para a direita. Mesma escala e alinhamento em todos os quadros. Personagem inteiro, sem cortar cabelo, maos ou pes. Fundo transparente com canal alfa verdadeiro; nao simular transparencia com fundo preto, branco, cinza ou quadriculado. Sem texto, numeros, molduras, marcas d'agua, personagens extras, cenario, chao, armas ou objetos. Nao mudar o design entre quadros. Exportar PNG em alta resolucao. Cada quadro deve ser uma etapa consecutiva e coerente do movimento. Uma spritesheet por imagem; nao juntar varias animacoes.
+
+A. MOVIMENTACAO BASICA
+
+01 — IDLE | Idle.png | 6 quadros
+Crie 6 quadros de Matheus parado em guarda de combate lateral, virado para a direita. Ciclo sutil de respiracao: pequenas mudancas no peito, ombros, cabeca e bracos, com leve balanco natural. Os pes permanecem plantados no mesmo lugar. Primeiro e ultimo quadros devem encaixar para um loop continuo. Nao caminhar nem atacar.
+
+02 — WALK | Walk.png | 8 quadros
+Crie 8 quadros de caminhada lateral para a direita. Passos curtos e naturais, alternancia clara das pernas e movimento oposto dos bracos. Manter guarda de combate e tronco estavel. Ciclo continuo. Nao transformar em corrida.
+
+03 — RUN | Run.png | 8 quadros
+Crie 8 quadros de corrida lateral para a direita. Corpo levemente inclinado a frente, bracos em movimento e pernas alternando em passada rapida. Ciclo fluido, escala e altura consistentes.
+
+04 — JUMP | Jump.png | 4 quadros
+Crie 4 quadros do inicio do salto: agachamento preparatorio, impulsao, saida do chao e subida inicial. Mostrar os pes deixando o chao progressivamente. Nao mostrar apice nem queda.
+
+05 — DOUBLE JUMP | DoubleJump.png | 4 quadros
+Crie 4 quadros de um segundo impulso no ar. Matheus recolhe as pernas e estende o corpo com movimento forte e legivel para ganhar altura novamente. Deve parecer diferente do salto inicial. Nao adicionar asas ou energia.
+
+06 — FALL | Fall.png | 4 quadros
+Crie 4 quadros de Matheus caindo no ar apos o salto. Corpo lateral, bracos e pernas ajustando-se naturalmente para a queda. Sugerir descida progressiva. Sem chao ou impacto.
+
+07 — LAND | Land.png | 4 quadros
+Crie 4 quadros da aterrissagem: pes tocando o chao, joelhos flexionando para absorver o impacto, corpo estabilizando e retorno a guarda. Nao desenhar chao nem efeitos.
+
+08 — CROUCH | Crouch.png | 3 quadros
+Crie 3 quadros de Matheus abaixando para uma posicao agachada de combate e mantendo-a. Flexionar joelhos e baixar o tronco sem deformar o corpo. Pes no mesmo lugar. Nao e ataque nem rolamento.
+
+B. PAREDE E ESQUIVAS
+
+09 — WALL SLIDE | WallSlide.png | 3 quadros
+Crie 3 quadros de Matheus deslizando para baixo junto a uma parede invisivel. Corpo proximo ao ponto de contato, pernas flexionadas e bracos ajustando o equilibrio. Nao desenhar a parede ou cenario.
+
+10 — WALL JUMP | WallJump.png | 5 quadros
+Crie 5 quadros de um salto para longe de uma parede invisivel: compressao, impulso com as pernas, afastamento e subida no ar. A parede nao aparece.
+
+11 — DODGE GROUND | DodgeGround.png | 5 quadros
+Crie 5 quadros de uma esquiva rapida no chao. Matheus abaixa o corpo, desloca-se rapidamente para a direita e recupera a guarda. Esquiva evasiva, nao rolamento completo. Mostrar deslocamento entre quadros, sem rastros.
+
+12 — DODGE AIR | DodgeAir.png | 5 quadros
+Crie 5 quadros de uma esquiva no ar. Matheus recolhe o corpo, desloca-se rapidamente para a direita e retorna a postura aerea de combate. Sem chao, parede, energia ou efeitos.
+
+C. ATAQUES TERRESTRES
+
+13 — GROUND LIGHT NEUTRAL | GroundLight_Neutral.png | 5 quadros
+Ataque leve neutro: partir da guarda, executar um soco rapido a frente na altura do tronco, atingir extensao maxima, recolher o braco e voltar a guarda. Golpe curto e rapido. Sem efeitos.
+
+14 — GROUND LIGHT UP | GroundLight_Up.png | 5 quadros
+Ataque leve para cima: partir da guarda e executar um golpe ascendente rapido, terminando com o punho acima dos ombros; depois retornar a guarda. Nao saltar.
+
+15 — GROUND LIGHT DOWN | GroundLight_Down.png | 5 quadros
+Ataque leve baixo: flexionar os joelhos e executar um golpe rapido direcionado para baixo e a frente; depois recuperar a guarda. Nao deitar no chao.
+
+16 — GROUND HEAVY NEUTRAL | GroundHeavy_Neutral.png | 7 quadros
+Ataque pesado neutro: preparar com rotacao corporal visivel e braco levado para tras, executar um soco forte a frente com extensao completa e recuperar lentamente a guarda. Mais lento e poderoso que o leve.
+
+17 — GROUND HEAVY UP | GroundHeavy_Up.png | 7 quadros
+Golpe pesado ascendente: abaixar o centro de gravidade, preparar o braco e executar um golpe forte de baixo para cima, terminando com o punho elevado; retornar a guarda. Nao virar salto.
+
+18 — GROUND HEAVY DOWN | GroundHeavy_Down.png | 7 quadros
+Golpe pesado baixo: preparar o corpo, flexionar os joelhos e executar um golpe forte para baixo e a frente; recuperar a guarda. Mais comprometido e potente que o leve baixo. Sem impacto no chao.
+
+D. ATAQUES AEREOS E MOVIMENTOS ESPECIAIS
+
+19 — AIR LIGHT NEUTRAL | AirLight_Neutral.png | 5 quadros
+Ataque leve neutro no ar: Matheus suspenso executa um soco rapido a frente e recolhe o braco. Pernas ajustam-se naturalmente para equilibrio. Sem chao.
+
+20 — AIR LIGHT SIDE | AirLight_Side.png | 5 quadros
+Ataque aereo lateral: inclinar o corpo e estender um soco rapido horizontalmente a frente; recolher o braco. Manter Matheus no ar e virado para a direita.
+
+21 — AIR LIGHT DOWN | AirLight_Down.png | 5 quadros
+Ataque aereo para baixo: inclinar o corpo e direcionar um golpe para baixo, com braco e tronco acompanhando o movimento. Pernas recolhidas para equilibrio. Nao confundir com Ground Pound.
+
+22 — RECOVERY | Recovery.png | 6 quadros
+Movimento de Recovery: Matheus faz um impulso forte para cima, estendendo corpo e bracos em movimento ascendente; depois recolhe o corpo e volta a postura aerea. Transmitir elevacao vertical. Sem energia, asas ou objetos.
+
+23 — GROUND POUND | GroundPound.png | 6 quadros
+Ground Pound: Matheus recolhe o corpo no ar, aponta tronco e pernas para baixo e se estende em queda agressiva vertical. Terminar na pose de impacto/contato, mas sem desenhar chao, rachaduras ou efeitos. Movimento claramente descendente.
+
+E. REACOES E ESTADOS
+
+24 — HIT | Hit.png | 4 quadros
+Matheus recebe um golpe: tronco reage para tras, cabeca acompanha o impacto, bracos se abrem brevemente e ele recupera uma postura instavel. Nao mostrar atacante, arma, projetil, sangue ou efeitos.
+
+25 — LAUNCH | Launch.png | 5 quadros
+Matheus e lancado para tras e para cima por um impacto. O corpo perde equilibrio, bracos e pernas se afastam naturalmente, mantendo anatomia. Nao mostrar adversario, golpe ou efeitos.
+
+26 — KNOCKOUT | Knockout.png | 6 quadros
+Reacao de derrota: Matheus perde a postura, bracos e pernas relaxam e o personagem cai fora de equilibrio. Sem cenario, chao, sangue ou elementos extras.
+
+27 — RESPAWN | Respawn.png | 4 quadros
+Matheus retorna a uma postura neutra de combate. Comecar com pose compacta e terminar na guarda lateral padrao. Nao desenhar portal, plataforma, brilho ou cenario.
+
+ORDEM RECOMENDADA
+1. Idle, Walk, Run, Jump, DoubleJump, Fall, Land, Crouch.
+2. WallSlide, WallJump, DodgeGround, DodgeAir.
+3. Os 6 ataques terrestres.
+4. Os 3 ataques aereos, Recovery e GroundPound.
+5. Hit, Launch, Knockout e Respawn.
+
+CHECKLIST DE APROVACAO
+[ ] Mesmo Matheus da Base_Final.webp.
+[ ] Visao lateral consistente, virado para a direita.
+[ ] Rosto, cabelo, oculos, roupas e acessorios nao mudaram.
+[ ] Quadros com mesma escala e celulas iguais.
+[ ] Nenhuma parte do personagem foi cortada.
+[ ] Fundo tem transparencia alfa verdadeira.
+[ ] Quadros na ordem correta, da esquerda para a direita.
+[ ] Movimento legivel e quadros consecutivos.
+[ ] Sem texto, cenario, chao, marca d'agua ou personagens extras.
+
+NOTAS FINAIS
+- Esta lista cobre os movimentos e ataques atualmente previstos para Matheus. Especiais exclusivos ainda precisam ser definidos.
+- Guarde os arquivos em lutadores/Matheus/animacoes/.
+- Nao substitua Base_Final.webp.
+- As imagens serao revisadas, recortadas em quadros individuais e testadas antes de integrar ao GeekFight.
