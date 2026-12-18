@@ -28,14 +28,14 @@
 .combat-card{display:flex;flex-direction:column;align-items:center;gap:3px;width:70px;min-width:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;text-align:center;--damage:#fff;--team:#477be8}
 .combat-card .tag{order:0;max-width:100%;font-size:11px;line-height:1.1;letter-spacing:.08em;color:#fff;font-weight:1000;margin:0;white-space:nowrap;text-shadow:0 1px 3px #000}
 .combat-card .portrait{order:1;position:relative;width:51px;height:51px;margin:0;border:0;outline:0;border-radius:50%;background:linear-gradient(145deg,#243653,#101c32);box-shadow:0 2px 5px #000a;overflow:visible;isolation:isolate}
-.combat-card .portrait:before{content:"";position:absolute;z-index:-1;inset:-7px;border-radius:50%;background:conic-gradient(from 95.4deg,var(--damage) 0deg 79.2deg,transparent 79.2deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 3.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 3.5px));filter:drop-shadow(0 1px 2px #000b) drop-shadow(0 0 1px var(--damage))}
+.combat-card .portrait:before{content:"";position:absolute;z-index:-1;inset:-7px;border-radius:50%;background:conic-gradient(from 95.4deg,var(--damage) 0deg 79.2deg,transparent 79.2deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 3px));filter:drop-shadow(0 1px 2px #000b) drop-shadow(0 0 1px var(--damage))}
 .combat-card .portrait canvas{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;overflow:hidden;transform:scale(1.04)}
 .combat-card .name,.combat-card .plate,.combat-card .damage{display:none}
 .combat-card .stocks{order:2;display:flex;justify-content:center;align-items:center;margin:3px 0 0;gap:0;height:14px}
 .combat-card .stock{display:none}
 .combat-card .stocks:after{content:attr(data-count);display:block;color:#fff;font-size:12px;font-weight:1000;line-height:1;text-shadow:0 1px 3px #000}
 .combat-card.eliminated{opacity:.35}
-@media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:82%;gap:7px}.combat-card{width:51px;gap:2px}.combat-card .tag{font-size:9px}.combat-card .portrait{width:39px;height:39px}.combat-card .portrait:before{inset:-5px}.combat-card .stocks{height:11px}.combat-card .stocks:after{font-size:10px}}
+@media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:82%;gap:7px}.combat-card{width:51px;gap:2px}.combat-card .tag{font-size:9px}.combat-card .portrait{width:39px;height:39px}.combat-card .portrait:before{inset:-5px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px))}.combat-card .stocks{height:11px}.combat-card .stocks:after{font-size:10px}}
 </style></head><body>
 <header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.7</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
@@ -265,6 +265,18 @@ function drawFighter(c,p,portrait=false){
  c.restore()
 }
 function playerLabel(p){return fighterShortName(p)}
+function resizeCanvas(){
+ const rect=canvas.getBoundingClientRect();
+ const cssW=Math.max(1,Math.min(rect.width,rect.height*(16/9)));
+ const cssH=cssW*9/16;
+ const dpr=Math.min(window.devicePixelRatio||1,2.5);
+ const pixelW=Math.max(1,Math.round(cssW*dpr)),pixelH=Math.max(1,Math.round(cssH*dpr));
+ if(canvas.width!==pixelW||canvas.height!==pixelH){canvas.width=pixelW;canvas.height=pixelH}
+ ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+}
+resizeCanvas();
+window.addEventListener('resize',resizeCanvas,{passive:true});
 function draw(dt){
  updateCamera(dt);ctx.clearRect(0,0,W,H);scenery(ctx);
  ctx.save();if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.82;if(shake<.2)shake=0}
@@ -282,7 +294,7 @@ players=[makePlayer(0),makePlayer(1)];buildHUD();updateHUD();openMenu();setTimeo
 let last=performance.now(),acc=0;function loop(now){let dt=Math.min(100,now-last);last=now;acc+=dt;let steps=0;while(acc>=1000/60&&steps<6){frame++;physics();acc-=1000/60;steps++;pressed.clear()}draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
 const supported=new Set(bindings.flat());window.addEventListener('keydown',e=>{if(supported.has(e.code)||e.code==='Escape'||e.code==='Space'){if(!/BUTTON|SELECT/.test(document.activeElement.tagName))e.preventDefault()}if(e.code==='KeyF'&&!e.repeat){e.preventDefault();toggleFullscreen();return}if(e.code==='Escape'&&!e.repeat){if($('shell').classList.contains('immersive')){toggleFullscreen();return}pause();return}if(supported.has(e.code)){if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='touch')return;if(e.button===0||e.button===2){e.preventDefault();canvas.focus();pressed.add('Mouse'+e.button)}});canvas.addEventListener('contextmenu',e=>e.preventDefault());$('restart').onclick=()=>state==='menu'?trainingMenu():reset();$('menuBtn').onclick=()=>openMenu();$('pause').onclick=pause;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';if(!muted)audio('jump')};$('full').onclick=toggleFullscreen;$('exitFull').onclick=toggleFullscreen;document.addEventListener('fullscreenchange',syncFullscreen);
-function syncFullscreen(){let active=!!document.fullscreenElement||$('shell').classList.contains('immersive');$('exitFull').hidden=!active;$('full').setAttribute('aria-pressed',String(active));$('full').textContent=active?'⛶ Sair da tela cheia':'⛶ Tela cheia';if(state==='playing')canvas.focus()}
+function syncFullscreen(){let active=!!document.fullscreenElement||$('shell').classList.contains('immersive');$('exitFull').hidden=!active;$('full').setAttribute('aria-pressed',String(active));$('full').textContent=active?'⛶ Sair da tela cheia':'⛶ Tela cheia';resizeCanvas();if(state==='playing')canvas.focus()}
 async function toggleFullscreen(){let shell=$('shell');if(document.fullscreenElement){await document.exitFullscreen();syncFullscreen();return}if(shell.classList.contains('immersive')){shell.classList.remove('immersive');document.body.classList.remove('game-immersive');syncFullscreen();return}try{if(!shell.requestFullscreen)throw Error('unsupported');await shell.requestFullscreen()}catch{shell.classList.add('immersive');document.body.classList.add('game-immersive')}syncFullscreen()}
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!keys.has(k))pressed.add(k);keys.add(k)});for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys.delete(k))});
 
