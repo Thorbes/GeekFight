@@ -21,22 +21,21 @@
 .combat-card .stocks:after{content:attr(data-count);display:block;color:#fff;font-size:11px;font-weight:1000;line-height:1;text-shadow:0 1px 3px #000}
 .combat-card.eliminated{opacity:.35}
 @media(max-width:850px){.hud{padding:7px}.hud .time{top:8px;left:8px}.roster{max-width:76%;margin-left:auto;gap:5px}.combat-card{width:52px;padding:2px}.combat-card .portrait{width:37px;height:37px;margin-top:4px}.combat-card .portrait:before{inset:-6px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px))}.combat-card .name,.combat-card .tag{font-size:7px}.combat-card .stocks:after{font-size:9px}}
-/* V0.7 — HUD baseado no indicador de dano do Brawlhalla */
+/* HUD GeekFight — referência visual Brawlhalla: roster no canto superior direito */
 .hud{justify-content:flex-end;align-items:flex-start;padding:14px 18px;gap:10px}
 .hud .time{left:18px;top:14px}
-.roster{display:flex;justify-content:flex-end;align-items:flex-start;gap:8px;max-width:75%;margin:0 0 0 auto;flex-wrap:wrap}
-.combat-card{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;width:54px;min-width:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;text-align:center;--damage:#fff;--team:#477be8}
-.combat-card .tag{order:0;max-width:100%;font-size:9px;line-height:1.1;letter-spacing:.04em;color:#f2f5fb;font-weight:900;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px #000}
-.combat-card .portrait{order:1;position:relative;width:43px;height:43px;margin:0;border:4px solid var(--damage);outline:2px solid #17243c;border-radius:50%;background:linear-gradient(145deg,#243653,#101c32);box-shadow:0 2px 5px #000a;overflow:hidden;clip-path:none}
-.combat-card .portrait canvas{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;transform:scale(1.12)}
-.combat-card .plate{display:none}
-.combat-card .damage{display:none}
-.combat-card .name{display:none}
-.combat-card .stocks{order:2;display:flex;justify-content:center;align-items:center;margin:1px 0 0;gap:0;height:12px}
+.roster{display:flex;justify-content:flex-end;align-items:flex-start;gap:9px;max-width:75%;margin:0 0 0 auto;flex-wrap:wrap}
+.combat-card{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;min-width:0;padding:0;background:none;border:0;box-shadow:none;border-radius:0;text-align:center;--damage:#fff;--team:#477be8}
+.combat-card .tag{order:0;max-width:100%;font-size:10px;line-height:1.1;letter-spacing:.08em;color:#fff;font-weight:1000;margin:0;white-space:nowrap;text-shadow:0 1px 3px #000}
+.combat-card .portrait{order:1;position:relative;width:43px;height:43px;margin:0;border:0;outline:0;border-radius:50%;background:linear-gradient(145deg,#243653,#101c32);box-shadow:0 2px 5px #000a;overflow:visible;isolation:isolate}
+.combat-card .portrait:before{content:"";position:absolute;z-index:-1;inset:-5px;border-radius:50%;background:conic-gradient(from 135deg,var(--damage) 0deg 300deg,transparent 300deg 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));filter:drop-shadow(0 1px 2px #000b)}
+.combat-card .portrait canvas{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;overflow:hidden;transform:scale(1.04)}
+.combat-card .name,.combat-card .plate,.combat-card .damage{display:none}
+.combat-card .stocks{order:2;display:flex;justify-content:center;align-items:center;margin:2px 0 0;gap:0;height:12px}
 .combat-card .stock{display:none}
 .combat-card .stocks:after{content:attr(data-count);display:block;color:#fff;font-size:11px;font-weight:1000;line-height:1;text-shadow:0 1px 3px #000}
 .combat-card.eliminated{opacity:.35}
-@media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:80%;gap:5px}.combat-card{width:43px;gap:1px}.combat-card .tag{font-size:7px}.combat-card .portrait{width:34px;height:34px;border-width:3px}.combat-card .stocks{height:10px}.combat-card .stocks:after{font-size:9px}}
+@media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:80%;gap:5px}.combat-card{width:43px;gap:1px}.combat-card .tag{font-size:8px}.combat-card .portrait{width:34px;height:34px}.combat-card .portrait:before{inset:-4px}.combat-card .stocks{height:10px}.combat-card .stocks:after{font-size:9px}}
 </style></head><body>
 <header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.7</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
@@ -103,7 +102,16 @@ function spawnX(i){return mode==='teams'||mode==='ffa'?[365,915,505,775][i]:[445
 function makePlayer(i){return {i,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:100,stocks:3,ground:false,platform:null,jumps:2,airActions:3,recovery:false,recoveryUsed:false,gcWindow:0,chaseWindow:0,chaseDodge:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,combo:0,comboT:0,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
 function team(p){return mode==='teams'?p.i%2:p.i}function enemies(p,q){return p!==q&&team(p)!==team(q)}function teamColor(p){return mode==='teams'?(team(p)===0?'#67e4ff':'#ff9474'):palette[p.i].accent}
 function damageColor(d){const stops=[[0,[255,255,255]],[50,[255,255,0]],[100,[255,153,0]],[150,[255,0,0]],[200,[191,0,0]],[250,[140,0,0]],[300,[74,0,0]]];d=Math.max(0,d);for(let i=1;i<stops.length;i++){if(d<=stops[i][0]){let [a,c]=stops[i-1],[b,e]=stops[i],t=clamp((d-a)/(b-a),0,1);return 'rgb('+c.map((n,j)=>Math.round(lerp(n,e[j],t))).join(',')+')'}}return 'rgb(74,0,0)'}
-function buildHUD(){const r=$('roster');r.innerHTML='';[...players].sort((a,b)=>mode==='teams'?team(a)-team(b):a.i-b.i).forEach(p=>{const d=document.createElement('div');d.className='combat-card';d.id='card'+p.i;d.style.setProperty('--team',teamColor(p));let tag=p.i===0?'P1':mode==='local'&&p.i===1?'P2':mode==='training'?'ALVO':'CPU '+p.i;if(mode==='teams')tag+=' · '+(team(p)===0?'AZUL':'VERM.');d.innerHTML='<div class="tag">'+tag+'</div><div class="portrait"><canvas id="portrait'+p.i+'" width="72" height="72"></canvas></div><div class="stocks" id="stocks'+p.i+'"></div>';r.append(d);let c=$('portrait'+p.i).getContext('2d');c.translate(36,55);c.scale(1.12,1.12);drawFighter(c,{...p,x:0,y:0,facing:p.i%2?-1:1},true)})}
+function fighterShortName(p){return String(palette[p.i]?.name||'???').replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,3).toUpperCase()}
+function buildHUD(){
+ const r=$('roster');r.innerHTML='';
+ [...players].sort((a,b)=>mode==='teams'?team(a)-team(b):a.i-b.i).forEach(p=>{
+  const d=document.createElement('div');d.className='combat-card';d.id='card'+p.i;d.style.setProperty('--team',teamColor(p));
+  d.innerHTML='<div class="tag">'+fighterShortName(p)+'</div><div class="portrait"><canvas id="portrait'+p.i+'" width="72" height="72"></canvas></div><div class="stocks" id="stocks'+p.i+'"></div>';
+  r.append(d);
+  let c=$('portrait'+p.i).getContext('2d');c.translate(36,55);c.scale(1.12,1.12);drawFighter(c,{...p,x:0,y:0,facing:p.i%2?-1:1},true);
+ });
+}
 function reset(m=mode){mode=m;players=Array.from({length:m==='teams'||m==='ffa'?4:2},(_,i)=>makePlayer(i));particles=[];rings=[];floaters=[];gameTime=0;winner=null;Object.assign(camera,cameraTarget(players));state='playing';countdown=160;hitStop=0;shake=0;keys.clear();pressed.clear();$('overlay').hidden=true;$('pause').textContent='Pausar';$('modeLabel').textContent=({local:'DUELO LOCAL',training:'TREINO',cpu:'1V1 · CPU',teams:'2V2 · CPU',ffa:'TODOS CONTRA TODOS'})[m];buildHUD();updateHUD();canvas.focus();showToast('PREPARAR!',55)}
 function updateHUD(){players.forEach(p=>{const c=$('card'+p.i);if(!c)return;const damage=Math.max(0,Math.round(100-p.health));c.style.setProperty('--damage',damageColor(damage));c.classList.toggle('eliminated',p.out);const stockEl=$('stocks'+p.i);stockEl.dataset.count=p.stocks});let t=Math.floor(gameTime/60);$('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 
