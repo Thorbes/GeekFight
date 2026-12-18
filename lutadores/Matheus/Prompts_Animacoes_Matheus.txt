@@ -1,3 +1,61 @@
+GEEKFIGHT — MATHEUS — PROMPTS DE ANIMACAO V2 (REVISAO OBRIGATORIA)
+ARTE-BASE OFICIAL: https://github.com/Thorbes/GeekFight/blob/main/lutadores/Matheus/Base_Final.webp
+
+LEIA ANTES: este bloco V2 SUBSTITUI qualquer instrucao generica ou ambigua abaixo. Os 27 prompts originais foram mantidos como catalogo de movimentos, mas TODAS as regras deste bloco devem ser aplicadas a cada um deles. Use sempre este bloco + apenas o prompt individual escolhido.
+
+FLUXO
+1) Anexe Base_Final.webp ao Gemini em cada nova geracao. Ela e a unica referencia visual autorizada.
+2) Gere UMA animacao por vez. Nunca gere varias animacoes numa mesma imagem.
+3) Copie este bloco V2 e, em seguida, somente o prompt individual correspondente.
+4) Salve em lutadores/Matheus/animacoes/ com o nome indicado no prompt.
+5) Nao use Idle/Walk/Run gerados anteriormente como referencia para outras animacoes.
+6) Nao altere nem substitua Base_Final.webp.
+
+REGRA ABSOLUTA — IDENTIDADE DO MATHEUS
+Anime o personagem da imagem de referencia. Nao o redesenhe nem crie uma versao inspirada nele.
+Preservar exatamente: rosto e tom de pele; cabelo castanho-escuro cacheado e volumoso; oculos retangulares; camiseta verde e preta e seu simbolo vermelho original; calca escura; joelheiras; munhequeiras; tenis escuros; proporcoes, contorno, paleta, acabamento e estilo cartoon 2D.
+PROIBIDO: inventar ou escrever letras, palavras, numeros, marcas ou logos na camiseta (inclusive "FOCIS"); trocar cores, roupas, simbolos, acessorios, cabelo, oculos ou anatomia; mudar para pixel art, 3D, anime ou outro estilo. A roupa nao pode mudar entre quadros.
+
+CAMERA E ORIENTACAO
+Vista lateral 2D, Matheus olhando para a direita em TODOS os quadros. Mesmo lado visivel do rosto/corpo. Nao usar vista frontal, tres-quartos ou costas. Nao espelhar, girar ou inverter o personagem no meio da animacao. Nao mudar zoom, perspectiva ou escala.
+
+REGRAS TECNICAS DA SPRITESHEET
+- Quantidade EXATA indicada no titulo do prompt individual. Nao aproximar, nao acrescentar e nao omitir quadros.
+- Uma unica linha horizontal: 1 linha x N colunas. Nunca grade, segunda linha, storyboard, mosaico ou varias imagens separadas.
+- Celulas com largura e altura identicas, alinhadas em uma grade regular. Um quadro por celula, ordem temporal da esquerda para a direita.
+- Personagem inteiro em cada celula, incluindo cabelo, maos e pes. Nao cortar nenhuma parte. Deixar margem transparente ao redor.
+- Mesma escala, altura aparente e alinhamento de referencia em todos os quadros. O personagem pode mudar de pose, mas nao pode crescer/encolher por mudanca de camera.
+- Cada quadro deve ser uma etapa realmente diferente e consecutiva do movimento. Nao repetir a mesma pose para preencher a contagem, nao duplicar, nao espelhar e nao criar variacoes quase imperceptiveis.
+- Nao incluir divisorias, bordas, numeros, rotulos, setas ou texto.
+
+FUNDO E EXPORTACAO
+- PNG RGBA com canal alfa verdadeiro. Todo pixel fora do personagem deve ter transparencia real (alpha 0).
+- Nunca simular transparencia com fundo preto, branco, cinza, colorido ou quadriculado.
+- Sem cenario, piso, horizonte, gradiente, textura de fundo, sombra projetada, brilho, particulas ou efeitos.
+- Nao entregar JPG, WEBP ou PNG achatado com fundo opaco.
+- Se a ferramenta nao conseguir gerar transparencia real ou respeitar a grade, nao fingir que cumpriu: avisar e gerar novamente usando uma saida compativel.
+
+REGRAS DE MOVIMENTO
+- WALK: passos distinguiveis; alternancia evidente das pernas; contato, transferencia de peso e passagem dos pes; bracos em oposicao as pernas. Nao pode parecer idle.
+- RUN: corrida nitidamente mais rapida e ampla que walk; alternancia das pernas, impulsao, fase de voo e aterrissagem. Nao pode parecer caminhada.
+- IDLE: movimento sutil de respiracao, sem deslocamento dos pes.
+- JUMP: somente preparacao e subida inicial.
+- DOUBLE JUMP: segundo impulso no ar, visualmente diferente do salto inicial.
+- FALL: descida, sem impulso para cima.
+- LAND: contato e absorcao do impacto, sem desenhar piso.
+- CROUCH: agachamento, sem ajoelhar ou deitar.
+- WALL SLIDE/JUMP: parede e invisivel; nao desenhar parede.
+- DODGES: esquiva com deslocamento corporal legivel, nao teleporte e nao rolamento salvo se explicitamente pedido.
+- ATAQUES: mostrar preparacao, extensao/contato maximo e recuperacao; golpes leves menores/rapidos que os pesados. Nao desenhar adversario, alvo ou efeito.
+- AIR LIGHT DOWN e GROUND POUND sao movimentos diferentes. Air Light Down e um golpe diagonal com braco; Ground Pound e uma queda/ataque corporal vertical para baixo.
+- RECOVERY sobe verticalmente; GROUND POUND desce verticalmente.
+- HIT e uma reacao curta; LAUNCH e lancamento para tras e para cima; KNOCKOUT e queda/derrota; RESPAWN termina na guarda padrao.
+
+VALIDACAO ANTES DE ENTREGAR
+Confira quadro por quadro: quantidade exata; uma linha horizontal; celulas iguais; personagem inteiro; identidade fiel a Base_Final.webp; orientacao para direita; movimento legivel; transparencia alfa real; ausencia de texto/fundo/objetos. Se qualquer requisito falhar, a imagem nao esta aprovada e deve ser refeita. Nao reduza a exigencia para salvar uma geracao ruim.
+
+================ FIM DO BLOCO FIXO V2 ================
+
 GEEKFIGHT — PACOTE DE ANIMACOES DO MATHEUS
 Guia de prompts para Gemini
 Arte-base oficial:
