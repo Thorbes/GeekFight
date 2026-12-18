@@ -138,6 +138,9 @@ function move(p,inp){
  if(inp.dodge)p.dodgeBuffer=7;
  if(inp.dodgeHeld&&p.stun)p.dodgeBuffer=7;
  if(p.attack){p.attack.t++;if(p.attack.t>=p.attack.start+p.attack.active+p.attack.end)p.attack=null}
+ // Gravity Cancel and Chase Dodge Cancel must be processed while the dodge is active.
+ if(!p.stun&&p.gcWindow>0&&!p.attack&&(inp.light||inp.heavy)){p.dodge=0;startAttack(p,inp.heavy?'heavy':'light',inp,true);p.gcWindow=0;}
+ if(!p.stun&&p.dodge&&p.chaseDodge&&(inp.light||inp.heavy)){p.dodge=0;p.chaseDodge=false;startAttack(p,inp.heavy?'heavy':'light',inp);}
  if(!p.stun&&!p.dodge){
   // Dash and dodge use the same button, but the ground dash never grants invulnerability.
   if(p.dodgeBuffer&&!p.attack){
@@ -145,8 +148,6 @@ function move(p,inp){
    else if(p.ground&&inp.x&&!p.dashCD){p.dash=m.dashFrames;p.dashCD=m.dashCooldown;p.dashDir=inp.x;p.dashWindow=m.dashJumpWindow;p.sprint=true;p.vx=inp.x*(inp.x===oldFacing?m.dashSpeed:m.backdashSpeed);p.dodgeBuffer=0;burst(p.x,p.y+24,'#ddedff9a',10,4)}
    else if(!p.wall&&p.dodgeCD===0&&(!p.ground||!inp.x)){let dx=p.ground?0:inp.x,dy=p.ground?0:inp.up?-1:inp.down?1:0;let mag=Math.hypot(dx,dy);p.dodge=wasGround?m.groundDodge:mag?m.airDodge:m.spotAir;if(!wasGround&&!mag)p.gcWindow=18;p.dodgeCD=wasGround?m.groundDodgeCD:m.airDodgeCD;p.inv=Math.max(p.inv,p.dodge+1);p.dash=0;p.dashWindow=0;p.sprint=false;p.vx=mag?dx/mag*14:0;p.vy=mag?dy/mag*14:0;p.dodgeBuffer=0;burst(p.x,p.y,palette[p.i].accent,11,4)}
   }
-  if(p.gcWindow>0&&!p.stun&&!p.attack&&(inp.light||inp.heavy)){p.dodge=0;startAttack(p,inp.heavy?'heavy':'light',inp,true);p.gcWindow=0;}
-  if(p.dodge&&p.chaseDodge&&(inp.light||inp.heavy)){p.dodge=0;p.chaseDodge=false;startAttack(p,inp.heavy?'heavy':'light',inp);}
   if(!p.dodge){
    if(inp.x&&!p.attack&&!p.dash&&!p.wallLock)p.facing=inp.x;
    if(p.jumpBuffer&&!p.attack){
