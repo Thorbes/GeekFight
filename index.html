@@ -195,7 +195,7 @@ body:has(#overlay:not([hidden]))>header{display:none}
 .match-loading .loading-track{position:absolute;left:0;right:0;bottom:46px;width:100%;border-radius:0;height:4px}
 @media(max-width:620px){.match-fighter{min-height:190px}.match-loading .stats{font-size:8px}}
 </style></head><body>
-<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.22</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
+<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.23</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div>
 <details id="lab" hidden><summary>LABORATÓRIO DE COMBATE</summary><div class="lab-body">
  <div class="lab-status" id="labStatus">Simulação ativa</div>
@@ -649,8 +649,11 @@ function decorateModes(){
  });paintMenuPreviews();
 }
 function statsPanel(id){
- const k=fighterKits[palette[id].name],moves=Object.values(k.ground.light),heavy=Object.values(k.ground.heavy);
- const power=Math.max(...heavy.map(a=>a.damage)),startup=Math.min(...moves.map(a=>a.start));
+ const fighter=palette[id]||palette[0],k=fighterKits[fighter.name]||fighterKits.MATHEUS;
+ const light=Object.values(k?.ground?.light||{}),heavy=Object.values(k?.ground?.heavy||{});
+ const moves=light.length?light:Object.values(fighterKits.MATHEUS.ground.light);
+ const strong=heavy.length?heavy:Object.values(fighterKits.MATHEUS.ground.heavy);
+ const power=Math.max(...strong.map(a=>a.damage)),startup=Math.min(...moves.map(a=>a.start));
  const reach=Math.max(...moves.map(a=>a.reach)),recovery=Math.min(...moves.map(a=>a.missEnd));
  return '<div class="stats" title="Dados atuais dos golpes terrestres">'+[['Dano',power,20],['Início (f)',startup,12],['Alcance',reach,130],['Recup. (f)',recovery,25]].map(([n,v,m])=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.min(100,v/m*100)+'%"></b></i><em>'+v+'</em></div>').join('')+'</div>';
 }
@@ -1042,7 +1045,7 @@ const hint=h=>{const d=document.createElement('div');d.className='nav-hint';d.in
 const _dec=decorateModes;decorateModes=function(){
  _dec();const m=$('modal');m.querySelectorAll('.nav-hint').forEach(e=>e.remove());
  if(!['play','training','online'].includes($('overlay').dataset.screen))return;
- m.insertBefore(hint('<span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> selecionar</span>'),m.querySelector('.menu-footer'));
+ const h=hint('<span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> selecionar</span>'),footer=m.querySelector('.menu-footer');if(footer)m.insertBefore(h,footer);else m.append(h);
  const f=$('modeButtons').querySelector('.menu-card');if(f)f.focus({preventScroll:true});
 };
 const _fs=fighterStage;fighterStage=function(i,m,loading=false){
@@ -1050,7 +1053,7 @@ const _fs=fighterStage;fighterStage=function(i,m,loading=false){
 };
 const _csp=characterSelectPage;characterSelectPage=function(){
  _csp();const m=$('modal');m.querySelectorAll('.nav-hint').forEach(e=>e.remove());
- m.insertBefore(hint('<span><kbd>←</kbd><kbd>→</kbd> trocar lutador</span><span><kbd>Tab</kbd> próximo jogador</span><span><kbd>Enter</kbd> iniciar</span>'),m.querySelector('.menu-footer'));
+ const h=hint('<span><kbd>←</kbd><kbd>→</kbd> trocar lutador</span><span><kbd>Tab</kbd> próximo jogador</span><span><kbd>Enter</kbd> iniciar</span>'),footer=m.querySelector('.menu-footer');if(footer)m.insertBefore(h,footer);else m.append(h);
 };
 const _ssm=startSelectedMatch;startSelectedMatch=function(){
  _ssm();const l=$('loading'),s=l.querySelector('.match-heading small');if(s)s.textContent='CARREGANDO';
