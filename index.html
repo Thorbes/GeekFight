@@ -71,6 +71,7 @@ for(const sheet of Object.values(matheusSheets)){
    sheet.frames.push({sx:x0+(maxX>=minX?minX:0),sy:maxY>=minY?minY:0,sw:maxX>=minX?maxX-minX+1:w,sh:maxY>=minY?maxY-minY+1:sheet.image.height});
   }
   sheet.ready=true;
+  if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();
  };
  sheet.image.src=sheet.src;
 }
@@ -84,7 +85,7 @@ function drawMatheus(c,p,portrait=false){
  else{sheet=matheusSheets.idle;index=Math.floor(frame/12)%6}
  if(!sheet.ready||!sheet.frames[index])return false;
  const b=sheet.frames[index],height=portrait?64:112,width=height*b.sw/b.sh;
- c.save();c.translate(p.x,portrait?0:p.y+30);c.scale((p.facing||1)*(portrait?1:1),1);
+ c.save();c.translate(0,portrait?0:30);
  c.drawImage(sheet.image,b.sx,b.sy,b.sw,b.sh,-width/2,-height,width,height);
  c.restore();
  return true;
@@ -144,6 +145,10 @@ function makePlayer(i){return {i,airTime:0,x:spawnX(i),y:425,vx:0,vy:0,facing:i%
 function team(p){return mode==='teams'?p.i%2:p.i}function enemies(p,q){return p!==q&&team(p)!==team(q)}function teamColor(p){return mode==='teams'?(team(p)===0?'#67e4ff':'#ff9474'):palette[p.i].accent}
 function damageColor(d){const stops=[[0,[255,255,255]],[50,[255,255,0]],[100,[255,153,0]],[150,[255,0,0]],[200,[191,0,0]],[250,[140,0,0]],[300,[74,0,0]]];d=Math.max(0,d);for(let i=1;i<stops.length;i++){if(d<=stops[i][0]){let [a,c]=stops[i-1],[b,e]=stops[i],t=clamp((d-a)/(b-a),0,1);return 'rgb('+c.map((n,j)=>Math.round(lerp(n,e[j],t))).join(',')+')'}}return 'rgb(74,0,0)'}
 function fighterShortName(p){return String(palette[p.i]?.name||'???').replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,3).toUpperCase()}
+function refreshMatheusPortrait(){
+ const pc=$('portrait0');if(!pc||!players.length)return;
+ const c=pc.getContext('2d');c.clearRect(0,0,pc.width,pc.height);c.save();c.translate(36,55);c.scale(1.12,1.12);drawFighter(c,{...players[0],x:0,y:0,facing:1},true);c.restore();
+}
 function buildHUD(){
  const r=$('roster');r.innerHTML='';
  [...players].sort((a,b)=>mode==='teams'?team(a)-team(b):a.i-b.i).forEach(p=>{
