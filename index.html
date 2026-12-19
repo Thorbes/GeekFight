@@ -37,7 +37,7 @@
 .combat-card.eliminated{opacity:.35}
 @media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:82%;gap:7px}.combat-card{width:51px;gap:2px}.combat-card .tag{font-size:9px}.combat-card .portrait{width:39px;height:39px}.combat-card .portrait:before{inset:-5px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px))}.combat-card .stocks{height:11px}.combat-card .stocks:after{font-size:10px}}
 </style></head><body>
-<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.9</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
+<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.10</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
 <div class="touch" aria-label="Controles de toque"><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="Space">Pular</button></div><div><button data-key="Mouse0">Leve</button><button data-key="Mouse2">Forte</button><button data-key="ShiftLeft">Dash</button></div></div>
 <div class="bottom"><div class="controls"><div class="controlgroup"><span class="side">P1</span><span class="command"><kbd>A</kbd><kbd>D</kbd> andar</span><span class="command"><kbd>W</kbd><kbd>S</kbd> direção</span><span class="command"><kbd>Espaço</kbd> pular</span><span class="command"><kbd>Mouse E.</kbd> leve</span><span class="command"><kbd>Mouse D.</kbd> forte</span><span class="command"><kbd>Shift</kbd> dash/esquiva</span></div><div class="controlgroup"><span class="side p2">P2 LOCAL</span><span class="command"><kbd>←</kbd><kbd>→</kbd> andar</span><span class="command"><kbd>↑</kbd><kbd>↓</kbd> direção</span><span class="command"><kbd>Shift dir.</kbd> pular</span><span class="command"><kbd>K</kbd> leve</span><span class="command"><kbd>L</kbd> forte</span><span class="command"><kbd>;</kbd> dash/esquiva</span></div></div><div class="mapinfo"><strong>ESTAÇÃO NIMBUS</strong>3 vidas</div></div><div class="note">Espaço: pulo + 2 pulos aéreos. A/D + Shift: dash; Shift + Espaço: dash jump. S: queda rápida. Encosta na parede e pula para recuperar. Esc pausa · F alterna tela cheia.</div></main>
@@ -50,61 +50,87 @@ const movement={run:8.5,air:7.8,groundAccel:1.75,airAccel:.86,groundBrake:.68,ai
 const wallEdges=[{x:295,side:-1,top:475,bottom:565},{x:985,side:1,top:475,bottom:565}];
 const palette=[{body:'#246e86',accent:'#67ffdc',light:'#e3fff3',dark:'#102c4b',name:'MATHEUS'},{body:'#9e4933',accent:'#ff9c50',light:'#ffe1a6',dark:'#451d39',name:'TREM-BALA'},{body:'#674da4',accent:'#c7a5ff',light:'#f1e7ff',dark:'#2e2154',name:'FAÍSCA II'},{body:'#659341',accent:'#c6ff74',light:'#efffd6',dark:'#34472c',name:'TREM-BALA II'}];
 
-/* Matheus — spritesheets do personagem (RGBA com transparência). */
+/* Matheus — apresentação visual V0.10. Não altera colisões nem física. */
 const matheusSheets={
- idle:{src:'lutadores/Matheus/Idle.png',count:6},
- walk:{src:'lutadores/Matheus/Walk.png',count:8},
- run:{src:'lutadores/Matheus/Run.png',count:8},
- jump:{src:'lutadores/Matheus/Jump.png',count:4}
+ idle:{src:'lutadores/Matheus/Idle.png',count:6,cycle:[0,1,2,3,4,5],height:118,pivots:[.45,.45,.45,.45,.45,.45]},
+ walk:{src:'lutadores/Matheus/Walk.png',count:8,cycle:[0,1,2,3,4,5,6,7],height:124,pivots:[.47,.48,.47,.47,.47,.48,.47,.47]},
+ run:{src:'lutadores/Matheus/Run.png',count:8,cycle:[0,1,2,3,4,5],height:113,pivots:[.48,.48,.48,.48,.48,.48,.48,.48]},
+ jump:{src:'lutadores/Matheus/Jump.png',count:4,cycle:[0,1,2,3],heights:[108,117,118,114],pivots:[.47,.46,.46,.47]}
 };
+// As células da arte original não são perfeitamente regulares. Isola cada
+// silhueta conectada pelo alfa, inclusive quando as caixas se sobrepõem.
+function extractMatheusFrames(image,count){
+ const w=image.width,h=image.height,src=document.createElement('canvas');src.width=w;src.height=h;
+ const ctx=src.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
+ const data=ctx.getImageData(0,0,w,h).data,total=w*h,labels=new Int32Array(total),queue=new Int32Array(total),parts=[];
+ let id=0;
+ for(let seed=0;seed<total;seed++){
+  if(labels[seed]||data[seed*4+3]<=16)continue;
+  let head=0,tail=1,minX=w,maxX=0,minY=h,maxY=0;id++;labels[seed]=id;queue[0]=seed;
+  while(head<tail){
+   const pos=queue[head++],x=pos%w,y=(pos/w)|0;
+   minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+   const add=n=>{if(!labels[n]&&data[n*4+3]>16){labels[n]=id;queue[tail++]=n}};
+   if(x>0)add(pos-1);if(x<w-1)add(pos+1);if(y>0)add(pos-w);if(y<h-1)add(pos+w);
+  }
+  parts.push({id,size:tail,minX,maxX,minY,maxY});
+ }
+ const main=parts.sort((a,b)=>b.size-a.size).slice(0,count).sort((a,b)=>a.minX-b.minX);
+ if(main.length!==count||main.some(b=>b.size<5000))throw new Error('Quadros do Matheus não identificados');
+ return main.map(b=>{
+  const x0=Math.max(0,b.minX-1),y0=Math.max(0,b.minY-1),x1=Math.min(w-1,b.maxX+1),y1=Math.min(h-1,b.maxY+1);
+  const sw=x1-x0+1,sh=y1-y0+1,frame=document.createElement('canvas');frame.width=sw;frame.height=sh;
+  const fc=frame.getContext('2d'),out=fc.createImageData(sw,sh);
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++){
+   const gx=x0+x,gy=y0+y,p=gy*w+gx,o=(y*sw+x)*4;
+   const fringe=data[p*4+3]>0&&data[p*4+3]<=16&&((gx>0&&labels[p-1]===b.id)||(gx<w-1&&labels[p+1]===b.id)||(gy>0&&labels[p-w]===b.id)||(gy<h-1&&labels[p+w]===b.id));
+   if(labels[p]===b.id||fringe){out.data[o]=data[p*4];out.data[o+1]=data[p*4+1];out.data[o+2]=data[p*4+2];out.data[o+3]=data[p*4+3]}
+  }
+  fc.putImageData(out,0,0);return {image:frame,sw,sh};
+ });
+}
 for(const sheet of Object.values(matheusSheets)){
  sheet.image=new Image();sheet.ready=false;sheet.frames=[];sheet.baseHeight=1;
  sheet.image.onload=()=>{
-  const cellW=sheet.image.width/sheet.count;sheet.cellW=cellW;
-  for(let i=0;i<sheet.count;i++){
-   const x0=Math.floor(i*cellW),x1=Math.floor((i+1)*cellW),w=x1-x0;
-   const tmp=document.createElement('canvas');tmp.width=w;tmp.height=sheet.image.height;
-   const t=tmp.getContext('2d',{willReadFrequently:true});t.drawImage(sheet.image,x0,0,w,sheet.image.height,0,0,w,sheet.image.height);
-   const pixels=t.getImageData(0,0,w,sheet.image.height).data;
-   let minX=w,minY=sheet.image.height,maxX=-1,maxY=-1;
-   for(let y=0;y<sheet.image.height;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>16){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
-   const pad=4;
-   if(maxX>=minX){
-    minX=Math.max(0,minX-pad);maxX=Math.min(w-1,maxX+pad);
-    minY=Math.max(0,minY-pad);maxY=Math.min(sheet.image.height-1,maxY+pad);
-    const sw=maxX-minX+1,sh=maxY-minY+1;
-    sheet.frames.push({sx:x0+minX,sy:minY,sw,sh,cx:minX+sw/2});
-   }else sheet.frames.push({sx:x0,sy:0,sw:w,sh:sheet.image.height,cx:w/2});
-  }
-  sheet.baseHeight=Math.max(1,...sheet.frames.map(b=>b.sh));
-  sheet.ready=true;
-  if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();
+  try{sheet.frames=extractMatheusFrames(sheet.image,sheet.count);sheet.baseHeight=Math.max(...sheet.frames.map(b=>b.sh));sheet.ready=true;if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait()}
+  catch(err){console.warn('Matheus:',sheet.src,err)}
  };
  sheet.image.src=sheet.src;
 }
+function updateMatheusAnimation(p){
+ if(p.i!==0)return;
+ const speed=Math.abs(p.vx||0),a=p.visualAnim||(p.visualAnim={mode:'idle',phase:0,time:0,air:0});
+ const next=!p.ground?'jump':speed>(a.mode==='run'?3.5:5.1)?'run':speed>.75?'walk':'idle';
+ if(next!==a.mode){
+  const stride=(a.mode==='walk'||a.mode==='run')&&(next==='walk'||next==='run');
+  if(!stride)a.phase=0;
+  a.mode=next;a.time=0;a.air=0;
+ }else a.time++;
+ if(next==='jump'){
+  if(p.vy<-10&&(a.lastVy??0)>p.vy+5)a.air=0;else a.air++;
+ }else if(next==='walk'||next==='run'){
+  // Fase acumulada pela distância realmente percorrida, não por um relógio fixo.
+  const length=next==='run'?240:180;
+  a.phase=(a.phase+speed/length)%1;
+ }
+ a.lastVy=p.vy;
+}
 function drawMatheus(c,p,portrait=false){
- const speed=Math.abs(p.vx||0);
- let sheet,index;
- if(portrait){sheet=matheusSheets.idle;index=0}
- else if(!p.ground){
-  sheet=matheusSheets.jump;
-  const rising=(p.vy||0)<-2.5;
-  index=rising?Math.min(3,Math.floor((p.airTime||0)/5)):3;
- }
- else if(speed>.75&&speed>5.1){
-  sheet=matheusSheets.run;index=Math.floor((p.animTime||0)*8)%sheet.count;
- }
- else if(speed>.75){
-  sheet=matheusSheets.walk;index=Math.floor((p.animTime||0)*6.5)%sheet.count;
- }
- else{
-  sheet=matheusSheets.idle;index=Math.floor((p.animTime||0)*4)%sheet.count;
- }
+ const a=p.visualAnim||{mode:p.ground?'idle':'jump',phase:0,time:0,air:0};
+ let sheet=matheusSheets[portrait?'idle':a.mode],index=0;
+ if(portrait)index=0;
+ else if(a.mode==='jump'){
+  index=p.vy>2?3:p.vy>-3?2:a.air<4?0:a.air<9?1:2;
+ }else if(a.mode==='idle')index=Math.floor(a.time/15)%sheet.count;
+ else index=sheet.cycle[Math.floor(a.phase*sheet.cycle.length)%sheet.cycle.length];
  if(!sheet.ready||!sheet.frames[index])return false;
- const b=sheet.frames[index],height=portrait?64:118,scale=height/sheet.baseHeight;
- const width=b.sw*scale,drawHeight=b.sh*scale,drawX=(sheet.cellW/2-b.cx)*scale;
+ const b=sheet.frames[index];
+ const scale=portrait?64/sheet.baseHeight:sheet.heights?sheet.heights[index]/b.sh:sheet.height/sheet.baseHeight;
+ const width=b.sw*scale,drawHeight=b.sh*scale;
+ // O pivô é centralizado no corpo e a linha do chão permanece em y+30.
+ const pivot=portrait?.5:sheet.pivots[index];
  c.save();c.translate(0,portrait?0:30);
- c.drawImage(sheet.image,b.sx,b.sy,b.sw,b.sh,drawX,-drawHeight,width,drawHeight);
+ c.drawImage(b.image,-width*pivot,-drawHeight,width,drawHeight);
  c.restore();
  return true;
 }
@@ -299,6 +325,7 @@ function move(p,inp){
   const animSpeed=Math.abs(p.vx||0),animMode=!p.ground?'jump':animSpeed>5.1?'run':animSpeed>.75?'walk':'idle';
   if(animMode!==p.animMode){p.animMode=animMode;p.animTime=0}else p.animTime=(p.animTime||0)+1/60;
   if(p.ground)p.airTime=0;else p.airTime=(p.airTime||0)+1;
+ updateMatheusAnimation(p);
  if(p.dodge||p.dash||p.stun&&Math.abs(p.vx)+Math.abs(p.vy)>10){p.trail.push({x:oldX,y:oldY,life:9});if(p.trail.length>9)p.trail.shift()}
  p.trail.forEach(t=>t.life--);p.trail=p.trail.filter(t=>t.life>0);
  if(p.x<-155||p.x>W+155||p.y>H+115||p.y<-185)knockOut(p)
