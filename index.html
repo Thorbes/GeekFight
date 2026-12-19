@@ -37,7 +37,7 @@
 .combat-card.eliminated{opacity:.35}
 @media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:82%;gap:7px}.combat-card{width:51px;gap:2px}.combat-card .tag{font-size:9px}.combat-card .portrait{width:39px;height:39px}.combat-card .portrait:before{inset:-5px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px))}.combat-card .stocks{height:11px}.combat-card .stocks:after{font-size:10px}}
 </style></head><body>
-<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.10</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
+<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.11</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
 <div class="touch" aria-label="Controles de toque"><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="Space">Pular</button></div><div><button data-key="Mouse0">Leve</button><button data-key="Mouse2">Forte</button><button data-key="ShiftLeft">Dash</button></div></div>
 <div class="bottom"><div class="controls"><div class="controlgroup"><span class="side">P1</span><span class="command"><kbd>A</kbd><kbd>D</kbd> andar</span><span class="command"><kbd>W</kbd><kbd>S</kbd> direção</span><span class="command"><kbd>Espaço</kbd> pular</span><span class="command"><kbd>Mouse E.</kbd> leve</span><span class="command"><kbd>Mouse D.</kbd> forte</span><span class="command"><kbd>Shift</kbd> dash/esquiva</span></div><div class="controlgroup"><span class="side p2">P2 LOCAL</span><span class="command"><kbd>←</kbd><kbd>→</kbd> andar</span><span class="command"><kbd>↑</kbd><kbd>↓</kbd> direção</span><span class="command"><kbd>Shift dir.</kbd> pular</span><span class="command"><kbd>K</kbd> leve</span><span class="command"><kbd>L</kbd> forte</span><span class="command"><kbd>;</kbd> dash/esquiva</span></div></div><div class="mapinfo"><strong>ESTAÇÃO NIMBUS</strong>3 vidas</div></div><div class="note">Espaço: pulo + 2 pulos aéreos. A/D + Shift: dash; Shift + Espaço: dash jump. S: queda rápida. Encosta na parede e pula para recuperar. Esc pausa · F alterna tela cheia.</div></main>
@@ -54,7 +54,7 @@ const palette=[{body:'#246e86',accent:'#67ffdc',light:'#e3fff3',dark:'#102c4b',n
 const matheusSheets={
  idle:{src:'lutadores/Matheus/Idle.png',count:6,cycle:[0,1,2,3,4,5],height:118,pivots:[.45,.45,.45,.45,.45,.45]},
  walk:{src:'lutadores/Matheus/Walk.png',count:8,cycle:[0,1,2,3,4,5,6,7],height:124,pivots:[.47,.48,.47,.47,.47,.48,.47,.47]},
- run:{src:'lutadores/Matheus/Run.png',count:8,cycle:[0,1,2,3,4,5],height:113,pivots:[.48,.48,.48,.48,.48,.48,.48,.48]},
+ run:{src:'lutadores/Matheus/Run_V011.png',count:12,cycle:[0,1,2,3,4,5,6,7,8,9,10,11],height:113,grid:[6,2]},
  jump:{src:'lutadores/Matheus/Jump.png',count:4,cycle:[0,1,2,3],heights:[108,117,118,114],pivots:[.47,.46,.46,.47]}
 };
 // As células da arte original não são perfeitamente regulares. Isola cada
@@ -89,10 +89,22 @@ function extractMatheusFrames(image,count){
   fc.putImageData(out,0,0);return {image:frame,sw,sh};
  });
 }
+// Grade original de 12 poses. O mesmo pivô e chão em todos os quadros
+// preservam a inclinação do corpo e a suspensão natural da corrida.
+function extractRunGrid(image,[cols,rows]){
+ const w=image.width/cols,h=image.height/rows;
+ const frames=[];
+ for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+  const frame=document.createElement('canvas');frame.width=w;frame.height=h;
+  frame.getContext('2d').drawImage(image,col*w,row*h,w,h,0,0,w,h);
+  frames.push({image:frame,sw:w,sh:h});
+ }
+ return frames;
+}
 for(const sheet of Object.values(matheusSheets)){
  sheet.image=new Image();sheet.ready=false;sheet.frames=[];sheet.baseHeight=1;
  sheet.image.onload=()=>{
-  try{sheet.frames=extractMatheusFrames(sheet.image,sheet.count);sheet.baseHeight=Math.max(...sheet.frames.map(b=>b.sh));sheet.ready=true;if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait()}
+  try{sheet.frames=sheet.grid?extractRunGrid(sheet.image,sheet.grid):extractMatheusFrames(sheet.image,sheet.count);sheet.baseHeight=Math.max(...sheet.frames.map(b=>b.sh));sheet.ready=true;if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait()}
   catch(err){console.warn('Matheus:',sheet.src,err)}
  };
  sheet.image.src=sheet.src;
@@ -110,7 +122,7 @@ function updateMatheusAnimation(p){
   if(p.vy<-10&&(a.lastVy??0)>p.vy+5)a.air=0;else a.air++;
  }else if(next==='walk'||next==='run'){
   // Fase acumulada pela distância realmente percorrida, não por um relógio fixo.
-  const length=next==='run'?240:180;
+  const length=next==='run'?210:180;
   a.phase=(a.phase+speed/length)%1;
  }
  a.lastVy=p.vy;
@@ -125,6 +137,13 @@ function drawMatheus(c,p,portrait=false){
  else index=sheet.cycle[Math.floor(a.phase*sheet.cycle.length)%sheet.cycle.length];
  if(!sheet.ready||!sheet.frames[index])return false;
  const b=sheet.frames[index];
+ if(sheet.grid&&!portrait){
+  // 334 px de altura útil, chão em 347 px e quadril no centro da célula.
+  // Não normaliza cada pose separadamente: os pés podem sair do chão no voo.
+  const scale=sheet.height/334;
+  c.drawImage(b.image,-b.sw*.48*scale,30-b.sh*(347/362)*scale,b.sw*scale,b.sh*scale);
+  return true;
+ }
  const scale=portrait?64/sheet.baseHeight:sheet.heights?sheet.heights[index]/b.sh:sheet.height/sheet.baseHeight;
  const width=b.sw*scale,drawHeight=b.sh*scale;
  // O pivô é centralizado no corpo e a linha do chão permanece em y+30.
