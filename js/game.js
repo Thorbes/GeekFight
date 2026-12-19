@@ -2,7 +2,7 @@
 const W=1280,H=720, canvas=document.querySelector('#arena'),ctx=canvas.getContext('2d'),$=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),lerp=(a,b,t)=>a+(b-a)*t,rand=(a,b)=>a+Math.random()*(b-a);
 let roundFormat='best3',roundNumber=1,roundWins=[0,0],matchPhase='fight',finishTimer=0,finishWinner=null,finishLoser=null,awakeningCutscene=0;
-const platforms=[{x:-5000,y:570,w:11280,h:40,main:true},{x:205,y:405,w:210,h:16},{x:865,y:405,w:210,h:16},{x:525,y:315,w:230,h:16}];
+const platforms=[{x:0,y:570,w:2400,h:40,main:true},{x:470,y:425,w:220,h:16},{x:1710,y:425,w:220,h:16},{x:1090,y:340,w:220,h:16}];
 const movement={run:8.5,air:7.8,groundAccel:1.75,airAccel:.86,groundBrake:.68,airBrake:.975,gravity:.61,fastGravity:1.55,fall:17.5,fastFall:26,jump:-14.8,airJump:-13.5,dashSpeed:17.2,backdashSpeed:13.2,dashFrames:10,dashJump:-10.7,dashJumpSpeed:14.8,dashJumpWindow:11,dashCooldown:19,groundDodge:15,airDodge:13,spotAir:17,groundDodgeCD:57,airDodgeCD:124,wallSlide:2.1,wallJump:-14.1,wallPush:9.4,wallGripLimit:100,wallJumpLimit:3};
 const wallEdges=[]; // Arena de luta: sem paredes de borda ou risco de queda no void.
 const palette=[{body:'#246e86',accent:'#67ffdc',light:'#e3fff3',dark:'#102c4b',name:'MATHEUS'},{body:'#9e4933',accent:'#ff9c50',light:'#ffe1a6',dark:'#451d39',name:'TREM-BALA'},{body:'#674da4',accent:'#c7a5ff',light:'#f1e7ff',dark:'#2e2154',name:'FAÍSCA II'},{body:'#659341',accent:'#c6ff74',light:'#efffd6',dark:'#34472c',name:'TREM-BALA II'},{body:'#526078',accent:'#b8d7ff',light:'#f0f5ff',dark:'#20283b',name:'DENIBOY'}];
@@ -213,21 +213,21 @@ function drawMatheus(c,p,portrait=false){
 }
 const keys=new Set(),pressed=new Set(),bindings=[['KeyA','KeyD','KeyW','KeyS','Mouse0','Mouse2','ShiftLeft','Space'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyK','KeyL','Semicolon','ShiftRight']];
 let players=[],particles=[],rings=[],floaters=[],gameTime=0,frame=0,mode='cpu',state='menu',countdown=0,hitStop=0,shake=0,toastTime=0,muted=false,ac=null,winner=null;
-const camera={x:640,y:390,z:.86,screenY:398};
-const cameraLimits={min:.60,max:1.02,padX:64,top:120,bottom:55};
+const camera={x:1200,y:390,z:.78,screenY:398};
+const cameraLimits={min:.62,max:.92,padX:86,top:120,bottom:55};
 function cameraTarget(fighters){
  const live=fighters.filter(p=>!p.out&&!p.respawn);
- if(!live.length)return {x:640,y:390,z:.86};
- // Keep the platforms and all active fighters within the frame, including recovery areas.
+ if(!live.length)return {x:1200,y:390,z:.78};
+ // Enquadramento lateral de jogo de luta: palco amplo, finito e câmera acompanhando os dois lutadores.
  const xs=live.map(p=>p.x),ys=live.map(p=>p.y);
- const left=Math.min(245,Math.min(...xs)-88),right=Math.max(1035,Math.max(...xs)+88);
+ const left=Math.min(520,Math.min(...xs)-210),right=Math.max(1880,Math.max(...xs)+210);
  const top=Math.min(215,Math.min(...ys)-100),bottom=Math.max(600,Math.max(...ys)+90);
  const spreadX=Math.max(...xs)-Math.min(...xs),spreadY=Math.max(...ys)-Math.min(...ys);
  const dynamic=1.02-clamp(Math.hypot(spreadX,spreadY*.9)/2050,0,.36);
  const zoom=clamp(Math.min(dynamic,(W-cameraLimits.padX*2)/(right-left),(H-cameraLimits.top-cameraLimits.bottom)/(bottom-top)),cameraLimits.min,cameraLimits.max);
  return {x:(left+right)/2,y:(top+bottom)/2,z:zoom};
 }
-function updateCamera(dt=1000/60){if(state==='paused')return;let t=state==='menu'?{x:640,y:390,z:.88}:cameraTarget(players);const speed=t.z<camera.z?.17:.07;const k=1-Math.pow(1-speed,Math.min(dt,50)/(1000/60));const pan=1-Math.pow(.85,Math.min(dt,50)/(1000/60));camera.x=lerp(camera.x,t.x,pan);camera.y=lerp(camera.y,t.y,pan);camera.z=lerp(camera.z,t.z,k)}
+function updateCamera(dt=1000/60){if(state==='paused')return;let t=state==='menu'?{x:1200,y:390,z:.78}:cameraTarget(players);const speed=t.z<camera.z?.17:.07;const k=1-Math.pow(1-speed,Math.min(dt,50)/(1000/60));const pan=1-Math.pow(.85,Math.min(dt,50)/(1000/60));camera.x=lerp(camera.x,t.x,pan);camera.y=lerp(camera.y,t.y,pan);camera.z=lerp(camera.z,t.z,k)}
 function worldToScreen(x,y){return {x:W/2+(x-camera.x)*camera.z,y:camera.screenY+(y-camera.y)*camera.z}}
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bc=bg.getContext('2d');
 function path(c,pts,fill,stroke,width=1){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
@@ -262,18 +262,13 @@ function stage(c){
    // Chão contínuo: a face sólida preenche até o rodapé da arena,
    // sem silhueta oca, fendas laterais ou aparência de plataforma suspensa.
    c.fillStyle=grad;c.fillRect(x,y,w,H-y+180);
-   c.fillStyle='#52677f';c.fillRect(x,y,w,7);
-   line(c,x,y+8,x+w,y+8,'#7b8e9b',3);
-   for(let xx=x+22;xx<x+w;xx+=44){
-    line(c,xx,y+17,xx+13,y+17,'#52647e',2);
-    path(c,[[xx,y+24],[xx+12,y+24],[xx+4,y+38],[xx-8,y+38]],'#bcc491');
-   }
-   for(let xx=x;xx<x+w;xx+=160){
-    line(c,xx,y+48,xx+90,y+48,'#5debe433',2);
-    line(c,xx+24,y+70,xx+125,y+70,'#8ea4bd20',2);
-   }
-   round(c,x+w/2-60,y+20,120,18,3,'#0e2239','#495e72',1);
-   c.fillStyle='#c5e1e5';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('NIMBUS  //  07',x+w/2,y+33);
+   // Piso largo de arena, com placas e extremidades estruturais visíveis.
+   c.fillStyle='#52677f';c.fillRect(x,y,w,9);
+   line(c,x,y+9,x+w,y+9,'#a8bdc9',3);
+   for(const edge of [x,x+w]){const dir=edge===x?1:-1;path(c,[[edge,y],[edge+dir*34,y],[edge+dir*34,y+74],[edge,y+94]],'#263b55','#8ba2b5',3);line(c,edge+dir*8,y+18,edge+dir*8,y+76,'#5debe4',3);}
+   for(let xx=x+24;xx<x+w-20;xx+=120){line(c,xx,y+28,xx+70,y+28,'#5debe433',2);line(c,xx+12,y+52,xx+98,y+52,'#8ea4bd35',2);line(c,xx+22,y+78,xx+82,y+78,'#8ea4bd20',2);}
+   round(c,x+w/2-88,y+22,176,20,4,'#0e2239','#71899e',1);
+   c.fillStyle='#c5e1e5';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('NIMBUS  //  ARENA',x+w/2,y+36);
   }else{
    path(c,[[x,y],[x+w,y],[x+w+6,y+10],[x+w-19,y+h],[x+19,y+h],[x-6,y+10]],grad,'#0c182e',4);
    line(c,x+2,y,x+w-2,y,'#e0e6d7',5);line(c,x+7,y+6,x+w-7,y+6,'#7b8e9b',3);
@@ -348,7 +343,7 @@ function drawLabBoxes(c){
  c.restore();
 }
 
-function spawnX(i){return i===0?430:850}
+function spawnX(i){return i===0?820:1580}
 function makePlayer(i){return {i,fighterId:i%palette.length,airTime:0,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:100,stocks:1,roundsWon:0,awakened:false,transformGlow:0,finisherDazed:false,ground:false,platform:null,jumps:2,airActions:3,recovery:false,recoveryUsed:false,gcWindow:0,chaseWindow:0,chaseDodge:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,animMode:'idle',animTime:0,combo:0,comboT:0,moveLocks:Object.create(null),attackBuffer:null,chain:null,lockedHits:0,holdDodgeArmed:false,lastHitSerial:0,lastDodgeAt:-999,botDodgeSerial:-1,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
 function fighterPalette(p){return palette[p.fighterId??p.i]||palette[p.i]||palette[0]}
 function team(p){return p.i}function enemies(p,q){return p!==q}function teamColor(p){return fighterPalette(p).accent}
@@ -782,6 +777,8 @@ function move(p,inp){
  updateMatheusAnimation(p);
  if(p.dodge||p.dash||p.stun&&Math.abs(p.vx)+Math.abs(p.vy)>10){p.trail.push({x:oldX,y:oldY,life:9});if(p.trail.length>9)p.trail.shift()}
  p.trail.forEach(t=>t.life--);p.trail=p.trail.filter(t=>t.life>0);
+ // O limite de deslocamento coincide com as extremidades físicas do piso.
+ p.x=clamp(p.x,platforms[0].x+22,platforms[0].x+platforms[0].w-22);
  if(p.y<-185){p.y=-185;p.vy=Math.max(0,p.vy)}
 }
 function resolveFighterCollision(){
