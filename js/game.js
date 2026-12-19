@@ -651,7 +651,7 @@ function strike(p,q){
  const streak=isTrue?prev.trueHits+1:1,combo=linked?prev.hits+1:1;
  const punish=gameTime-q.lastDodgeAt<=38&&q.dodgeCD>0&&(!linked||gap>0);
  // Escala de vida 1000 e dano inspirado no SF6; combos perdem dano progressivamente.
- const comboScale=combo===1?1:combo===2?(prev.kind==='light'?.9:1):Math.max(.1,1-(combo-2)*.1);
+ const comboScale=combo===1?1:combo===2?((prev.starterKind||a.kind)==='light'?.9:1):Math.max(.1,1-(combo-2)*.1);
  const dealtDamage=Math.max(1,Math.round(a.damage*6*comboScale*(p.awakened?1.05:1)));
   q.health-=dealtDamage;
  const accumulated=Math.max(0,1000-q.health),power=(1+accumulated*a.growth)*(p.awakened?1.10:1);
@@ -676,7 +676,7 @@ function strike(p,q){
  q.dodge=0;q.dash=0;q.dashWindow=0;q.dashJump=0;q.sprint=false;q.wall=0;q.wallLock=0;
  q.gcWindow=0;q.chaseWindow=0;q.chaseDodge=false;q.holdDodgeArmed=heldEscape;q.dodgeBuffer=heldEscape?7:0;q.jumpBuffer=0;
  q.jumps=Math.max(q.jumps,1);q.lastHitSerial++;
- q.chain={source:p.i,last:gameTime,hits:combo,trueHits:streak,freeFrames:0,dodgeFrames:0,moves,totalDamage:(linked?prev.totalDamage:0)+dealtDamage};
+ q.chain={source:p.i,last:gameTime,hits:combo,trueHits:streak,starterKind:linked?prev.starterKind:a.kind,freeFrames:0,dodgeFrames:0,moves,totalDamage:(linked?prev.totalDamage:0)+dealtDamage};
  p.combo=combo;p.comboT=75;
  if(matchPhase==='fight'&&roundNumber===roundsInMatch()&&!q.awakened&&q.health<=400&&q.health>0)triggerAwakening(q,p);
  const tag=punish?'PUNIÇÃO DE ESQUIVA':isTrue?'TRUE COMBO ×'+streak:linked?'STRING ×'+combo:'';
