@@ -545,7 +545,7 @@ function refreshMatheusPortrait(){
 }
 function buildHUD(){
  const r=$('roster');r.innerHTML='';
- [...players].sort((a,b)=>mode==='teams'?team(a)-team(b):a.i-b.i).forEach(p=>{
+ [...players].sort((a,b)=>a.i-b.i).forEach(p=>{
   const d=document.createElement('div');d.className='combat-card';d.id='card'+p.i;d.style.setProperty('--team',teamColor(p));
   d.innerHTML='<div class="tag">'+fighterShortName(p)+'</div><div class="portrait"><canvas id="portrait'+p.i+'" width="72" height="72"></canvas></div><div class="stocks" id="stocks'+p.i+'"></div>';
   r.append(d);
@@ -611,7 +611,7 @@ const matchNames={cpu:'1V1 · CPU',local:'DUELO LOCAL',training:'LABORATÓRIO'};
 const matchCount=()=>2;
 let selectionBack=playMenu,matchLoading=false;
 const playerName=(i,m)=>i===0?'P1 · VOCÊ':m==='local'?'P2 · LOCAL':m==='training'?'P2 · ALVO':'P'+(i+1)+' · CPU';
-const stageColor=(id,i,m)=>m==='teams'?(i%2===0?'#67e4ff':'#ff9474'):palette[id].accent;
+const stageColor=(id)=>palette[id].accent;
 const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':'Manoplas · protótipo';
 function previewCanvas(id,portrait=false){const c=document.createElement('canvas');c.width=portrait?88:240;c.height=portrait?80:190;c.dataset.preview=id;c.dataset.portrait=portrait?'1':'0';return c}
 function paintPreview(c,id,portrait=false,time=0,index=0){
@@ -638,9 +638,9 @@ function decorateModes(){
  const screens=['play','training','online'];if(!screens.includes($('overlay').dataset.screen))return;
  const options=[...$('modeButtons').querySelectorAll('.menu-card:not(.menu-back)')];
  options.forEach(b=>{
-  const n=b.querySelector('.menu-title').textContent.toLowerCase(),ids=n.includes('laboratório')?[0]:n.includes('2v2')||n.includes('todos')||n.includes('1v1v1v1')?[0,1,2,3]:[0,1];
+  const n=b.querySelector('.menu-title').textContent.toLowerCase(),ids=n.includes('laboratório')?[0]:[0,1];
   const art=document.createElement('span');art.className='mode-illustration';const c=document.createElement('canvas');c.width=300;c.height=112;c.dataset.modeArt=ids.join(',');art.append(c);
-  const badge=document.createElement('b');badge.textContent=n.includes('laboratório')?'TREINO':n.includes('2v2')?'2 × 2':ids.length===4?'4 LUTADORES':'1 × 1';art.append(badge);
+  const badge=document.createElement('b');badge.textContent=n.includes('laboratório')?'TREINO':'1 × 1';art.append(badge);
   b.querySelector('.menu-icon').replaceWith(art);b.classList.add('mode-illustrated');b.classList.remove('featured');
  });paintMenuPreviews();
 }
@@ -656,7 +656,7 @@ function statsPanel(id){
 function fighterStage(i,m,loading=false){
  const id=selectedFighters[i],el=document.createElement(loading?'div':'button');el.className=loading?'match-fighter':'fighter-stage'+(selectingPlayer===i?' active':'');el.style.setProperty('--accent',stageColor(id,i,m));
  if(!loading){el.type='button';el.setAttribute('aria-pressed',String(selectingPlayer===i));el.onclick=()=>{selectingPlayer=i;characterSelectPage()}}
- const teamLabel=m==='teams'?' · '+(i%2===0?'AZUL':'VERMELHA'):'';
+ const teamLabel='';
  el.innerHTML='<span class="stage-id">'+playerName(i,m)+teamLabel+'</span><div class="stage-art"></div><strong class="stage-name">'+palette[id].name+'</strong><small class="stage-weapon">'+weaponName(id)+'</small>'+statsPanel(id);
  const c=previewCanvas(id);c.dataset.slot=i;el.querySelector('.stage-art').append(c);return el;
 }
@@ -831,7 +831,7 @@ function strike(p,q){
  const accumulated=Math.max(0,100-q.health),power=1+accumulated*a.growth;
  // A proteção não concede invulnerabilidade automática no N-ésimo golpe.
  // O tempo de stun diminui progressivamente enquanto o alvo não recupera ação,
- // inclusive em 2v2. Repetição aumenta a influência direcional e a dispersão.
+ // Repetição aumenta a influência direcional e a dispersão.
  const heldEscape=q.stun>0&&q.holdDodgeArmed;
  q.lockedHits=(q.stun>0?q.lockedHits:0)+1;
  const longChain=Math.max(0,q.lockedHits-3),repeatPenalty=Math.min(5,repeat)*3;
