@@ -89,8 +89,8 @@ body:has(#overlay:not([hidden]))>header{display:none}
 @media(prefers-reduced-motion:reduce){#overlay .menu-card{transition:none}}
 
 </style></head><body>
-<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.14</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
-<main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay" data-screen="home"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div><div class="menu-footer"><span class="menu-version">PROTÓTIPO V0.14</span><button id="menuSound" type="button" aria-label="Alternar som">Som ligado</button><button id="menuFull" type="button" aria-label="Alternar tela cheia">Tela cheia · F</button></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
+<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.15</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
+<main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay" data-screen="home"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div><div class="menu-footer"><span class="menu-version">PROTÓTIPO V0.15</span><button id="menuSound" type="button" aria-label="Alternar som">Som ligado</button><button id="menuFull" type="button" aria-label="Alternar tela cheia">Tela cheia · F</button></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
 <div class="touch" aria-label="Controles de toque"><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="Space">Pular</button></div><div><button data-key="Mouse0">Leve</button><button data-key="Mouse2">Forte</button><button data-key="ShiftLeft">Dash</button></div></div>
 <div class="bottom"><div class="controls"><div class="controlgroup"><span class="side">P1</span><span class="command"><kbd>A</kbd><kbd>D</kbd> andar</span><span class="command"><kbd>W</kbd><kbd>S</kbd> direção</span><span class="command"><kbd>Espaço</kbd> pular</span><span class="command"><kbd>Mouse E.</kbd> leve</span><span class="command"><kbd>Mouse D.</kbd> forte</span><span class="command"><kbd>Shift</kbd> dash/esquiva</span></div><div class="controlgroup"><span class="side p2">P2 LOCAL</span><span class="command"><kbd>←</kbd><kbd>→</kbd> andar</span><span class="command"><kbd>↑</kbd><kbd>↓</kbd> direção</span><span class="command"><kbd>Shift dir.</kbd> pular</span><span class="command"><kbd>K</kbd> leve</span><span class="command"><kbd>L</kbd> forte</span><span class="command"><kbd>;</kbd> dash/esquiva</span></div></div><div class="mapinfo"><strong>ESTAÇÃO NIMBUS</strong>3 vidas</div></div><div class="note">Espaço: pulo + 2 pulos aéreos. A/D + Shift: dash; Shift + Espaço: dash jump. S: queda rápida. Encosta na parede e pula para recuperar. Esc pausa · F alterna tela cheia.</div></main>
 <script>
@@ -252,6 +252,74 @@ function jumpFrame(p,a){
  if(vy<12)return 8;
  return 9;
 }
+// V0.15: encaixes visuais por quadro. Coordenadas em percentagem do
+// recorte original: mão distante (x,y,ângulo), mão próxima (x,y,ângulo).
+// Nenhum ponto interfere na hitbox ou na simulação.
+const matheusGrips={
+ idle:[
+  [88,49,-28,59,55,140],[88,48,-28,58,54,140],[88,47,-29,58,53,140],
+  [88,50,-26,59,55,142],[88,50,-27,59,56,142],[88,50,-27,59,55,140]],
+ walk:[
+  [88,46,-25,59,50,145],[88,46,-25,56,49,145],[86,63,5,35,66,165],
+  [87,45,-25,58,50,145],[87,46,-25,59,51,145],[85,52,-12,33,67,160],
+  [86,47,-20,30,67,158],[86,47,-22,58,51,145]],
+ run:[
+  [64,55,-26,54,62,150],[62,58,-17,49,63,155],[64,59,-14,47,61,160],
+  [68,54,-27,40,59,164],[72,48,-35,46,57,160],[44,49,170,68,53,-20],
+  [42,48,170,64,55,-18],[62,60,-14,54,63,155],[63,59,-17,49,61,160],
+  [67,54,-25,44,58,164],[70,51,-28,40,58,164],[67,54,-23,44,59,160]],
+ jump:[
+  [70,48,-30,55,54,143],[69,41,-45,52,54,140],[70,36,-55,48,50,145],
+  [69,28,-60,46,50,148],[70,31,-55,42,53,155],[66,41,-38,35,55,160],
+  [70,40,-32,27,54,160],[70,45,-25,32,56,153],[72,48,-20,14,59,162],
+  [68,51,-16,26,61,150],[65,53,-25,46,57,145],[66,47,-32,48,54,142]],
+ jumpMoving:[
+  [72,61,-10,49,60,145],[69,51,-28,45,59,148],[76,37,-48,16,57,162],
+  [76,26,-55,30,53,165],[74,35,-45,41,49,158],[72,37,-38,46,44,155],
+  [74,44,-28,12,54,165],[74,49,-20,12,54,160],[70,56,-12,12,57,155],
+  [65,56,-15,29,60,152],[70,57,-20,49,60,143],[70,50,-25,51,54,142]],
+ dashBrake:[
+  [67,51,-25,49,54,145],[64,53,-20,22,54,165],[31,52,-150,48,61,160],
+  [36,43,-150,22,48,165],[22,56,165,59,58,-20],[42,48,165,55,56,-20],
+  [64,51,-20,21,57,160],[66,54,-12,24,64,158],[73,56,-12,24,66,158],
+  [64,56,-20,44,59,148],[68,47,-30,53,52,142],[64,46,-30,50,53,142]]
+};
+// Lâminas metálicas segmentadas, guarda e empunhadura com alavanca.
+// Arte vetorial procedural exclusiva para os sprites do GeekFight.
+function matheusBlade(c,x,y,degrees,layer){
+ c.save();c.translate(x,y);c.rotate(degrees*Math.PI/180);
+ c.lineJoin='round';c.lineCap='round';
+ if(layer!=='blade'){
+  c.fillStyle='#10151c';c.strokeStyle='#080d13';c.lineWidth=1.3;
+  c.beginPath();c.moveTo(-10,-2.6);c.lineTo(5,-2.6);c.lineTo(7,2.5);c.lineTo(-10,2.5);c.closePath();c.fill();c.stroke();
+  c.fillStyle='#56616d';c.fillRect(-8,-2,2,4);c.fillRect(-3,-2,2,4);
+  c.strokeStyle='#303a45';c.lineWidth=2;c.beginPath();c.moveTo(-7,2.5);c.lineTo(-2,7);c.lineTo(5,4.5);c.stroke();
+  c.fillStyle='#7d8e9a';c.strokeStyle='#171f29';c.lineWidth=1.1;
+  c.beginPath();c.moveTo(3,-5);c.lineTo(8,-4);c.lineTo(9,4);c.lineTo(3,5);c.closePath();c.fill();c.stroke();
+ }
+ if(layer!=='grip'){
+  const metal=c.createLinearGradient(0,-3.9,0,4.2);
+  metal.addColorStop(0,'#eefaff');metal.addColorStop(.38,'#b4c5cf');metal.addColorStop(.55,'#6f8290');metal.addColorStop(1,'#c9dde4');
+  c.fillStyle=metal;c.strokeStyle='#182b37';c.lineWidth=1.2;
+  c.beginPath();c.moveTo(7,-3.8);c.lineTo(57,-3.8);c.lineTo(64,0);c.lineTo(60,4.1);c.lineTo(7,4.1);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#f4ffff';c.lineWidth=.9;c.beginPath();c.moveTo(9,-2.8);c.lineTo(57,-2.8);c.stroke();
+  c.strokeStyle='#4c646f';c.lineWidth=.65;
+  for(let i=17;i<57;i+=9){c.beginPath();c.moveTo(i,-3.5);c.lineTo(i-2.4,3.3);c.stroke()}
+ }
+ c.restore();
+}
+function drawArmedMatheusFrame(c,sheet,b,index,x,y,w,h,portrait=false){
+ const key=Object.keys(matheusSheets).find(k=>matheusSheets[k]===sheet);
+ const grip=matheusGrips[key]?.[index];
+ if(portrait||!grip){c.drawImage(b.image,x,y,w,h);return}
+ const [ax,ay,ar,bx,by,br]=grip;
+ const fx=x+w*ax/100,fy=y+h*ay/100,nx=x+w*bx/100,ny=y+h*by/100;
+ // Mão distante por baixo da silhueta; a empunhadura próxima também
+ // fica sob os dedos. Só a parte metálica próxima aparece à frente.
+ matheusBlade(c,fx,fy,ar,'all');matheusBlade(c,nx,ny,br,'grip');
+ c.drawImage(b.image,x,y,w,h);
+ matheusBlade(c,nx,ny,br,'blade');
+}
 function drawMatheus(c,p,portrait=false){
  const a=p.visualAnim||{mode:p.ground?'idle':'jump',phase:0,time:0,air:0};
  let sheet=matheusSheets[portrait?'idle':a.mode],index=0;
@@ -271,20 +339,20 @@ function drawMatheus(c,p,portrait=false){
   const scale=sheet.height/330;
   c.save();
   if(a.dashFrame==null&&a.brakeFacing&&a.brakeFacing!==p.facing)c.scale(-1,1);
-  c.drawImage(b.image,-b.anchorX*scale,30-347*scale,b.sw*scale,b.sh*scale);
+  drawArmedMatheusFrame(c,sheet,b,index,-b.anchorX*scale,30-347*scale,b.sw*scale,b.sh*scale);
   c.restore();return true;
  }
  if(sheet.jumpGrid&&!portrait){
   const scale=sheet.height/328;
   // Mantém o mesmo pivô, escala e referência do chão durante o salto.
-  c.drawImage(b.image,-b.sw*.48*scale,30-sheet.floor*scale,b.sw*scale,b.sh*scale);
+  drawArmedMatheusFrame(c,sheet,b,index,-b.sw*.48*scale,30-sheet.floor*scale,b.sw*scale,b.sh*scale);
   return true;
  }
  if(sheet.grid&&!portrait){
   // 334 px de altura útil, chão em 347 px e quadril no centro da célula.
   // Não normaliza cada pose separadamente: os pés podem sair do chão no voo.
   const scale=sheet.height/334;
-  c.drawImage(b.image,-b.sw*.48*scale,30-b.sh*(347/362)*scale,b.sw*scale,b.sh*scale);
+  drawArmedMatheusFrame(c,sheet,b,index,-b.sw*.48*scale,30-b.sh*(347/362)*scale,b.sw*scale,b.sh*scale);
   return true;
  }
  const scale=portrait?64/sheet.baseHeight:sheet.heights?sheet.heights[index]/b.sh:sheet.height/sheet.baseHeight;
@@ -292,7 +360,7 @@ function drawMatheus(c,p,portrait=false){
  // O pivô é centralizado no corpo e a linha do chão permanece em y+30.
  const pivot=portrait?.5:sheet.pivots[index];
  c.save();c.translate(0,portrait?0:30);
- c.drawImage(b.image,-width*pivot,-drawHeight,width,drawHeight);
+ drawArmedMatheusFrame(c,sheet,b,index,-width*pivot,-drawHeight,width,drawHeight,portrait);
  c.restore();
  return true;
 }
