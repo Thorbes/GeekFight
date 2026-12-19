@@ -37,7 +37,7 @@
 .combat-card.eliminated{opacity:.35}
 @media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:82%;gap:7px}.combat-card{width:51px;gap:2px}.combat-card .tag{font-size:9px}.combat-card .portrait{width:39px;height:39px}.combat-card .portrait:before{inset:-5px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px))}.combat-card .stocks{height:11px}.combat-card .stocks:after{font-size:10px}}
 </style></head><body>
-<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.11</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
+<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.12</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
 <div class="touch" aria-label="Controles de toque"><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="Space">Pular</button></div><div><button data-key="Mouse0">Leve</button><button data-key="Mouse2">Forte</button><button data-key="ShiftLeft">Dash</button></div></div>
 <div class="bottom"><div class="controls"><div class="controlgroup"><span class="side">P1</span><span class="command"><kbd>A</kbd><kbd>D</kbd> andar</span><span class="command"><kbd>W</kbd><kbd>S</kbd> direção</span><span class="command"><kbd>Espaço</kbd> pular</span><span class="command"><kbd>Mouse E.</kbd> leve</span><span class="command"><kbd>Mouse D.</kbd> forte</span><span class="command"><kbd>Shift</kbd> dash/esquiva</span></div><div class="controlgroup"><span class="side p2">P2 LOCAL</span><span class="command"><kbd>←</kbd><kbd>→</kbd> andar</span><span class="command"><kbd>↑</kbd><kbd>↓</kbd> direção</span><span class="command"><kbd>Shift dir.</kbd> pular</span><span class="command"><kbd>K</kbd> leve</span><span class="command"><kbd>L</kbd> forte</span><span class="command"><kbd>;</kbd> dash/esquiva</span></div></div><div class="mapinfo"><strong>ESTAÇÃO NIMBUS</strong>3 vidas</div></div><div class="note">Espaço: pulo + 2 pulos aéreos. A/D + Shift: dash; Shift + Espaço: dash jump. S: queda rápida. Encosta na parede e pula para recuperar. Esc pausa · F alterna tela cheia.</div></main>
@@ -55,7 +55,8 @@ const matheusSheets={
  idle:{src:'lutadores/Matheus/Idle.png',count:6,cycle:[0,1,2,3,4,5],height:118,pivots:[.45,.45,.45,.45,.45,.45]},
  walk:{src:'lutadores/Matheus/Walk.png',count:8,cycle:[0,1,2,3,4,5,6,7],height:124,pivots:[.47,.48,.47,.47,.47,.48,.47,.47]},
  run:{src:'lutadores/Matheus/Run_V011.png',count:12,cycle:[0,1,2,3,4,5,6,7,8,9,10,11],height:113,grid:[6,2]},
- jump:{src:'lutadores/Matheus/Jump.png',count:4,cycle:[0,1,2,3],heights:[108,117,118,114],pivots:[.47,.46,.46,.47]}
+ jump:{src:'lutadores/Matheus/Jump_V012.png',count:12,grid:[6,2],height:118,jumpGrid:true,floor:347},
+ jumpMoving:{src:'lutadores/Matheus/JumpMoving_V012.png',count:12,grid:[6,2],height:118,jumpGrid:true,floor:350}
 };
 // As células da arte original não são perfeitamente regulares. Isola cada
 // silhueta conectada pelo alfa, inclusive quando as caixas se sobrepõem.
@@ -101,10 +102,20 @@ function extractRunGrid(image,[cols,rows]){
  }
  return frames;
 }
+function extractJumpGrid(image,grid){
+ const frames=extractRunGrid(image,grid);
+ for(const frame of frames){
+  const c=frame.image.getContext('2d',{willReadFrequently:true});
+  const pixels=c.getImageData(0,0,frame.sw,frame.sh);
+  for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=clamp((pixels.data[i]-100)*255/140,0,255);
+  c.putImageData(pixels,0,0);
+ }
+ return frames;
+}
 for(const sheet of Object.values(matheusSheets)){
  sheet.image=new Image();sheet.ready=false;sheet.frames=[];sheet.baseHeight=1;
  sheet.image.onload=()=>{
-  try{sheet.frames=sheet.grid?extractRunGrid(sheet.image,sheet.grid):extractMatheusFrames(sheet.image,sheet.count);sheet.baseHeight=Math.max(...sheet.frames.map(b=>b.sh));sheet.ready=true;if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait()}
+  try{sheet.frames=sheet.jumpGrid?extractJumpGrid(sheet.image,sheet.grid):sheet.grid?extractRunGrid(sheet.image,sheet.grid):extractMatheusFrames(sheet.image,sheet.count);sheet.baseHeight=Math.max(...sheet.frames.map(b=>b.sh));sheet.ready=true;if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait()}
   catch(err){console.warn('Matheus:',sheet.src,err)}
  };
  sheet.image.src=sheet.src;
@@ -113,6 +124,13 @@ function updateMatheusAnimation(p){
  if(p.i!==0)return;
  const speed=Math.abs(p.vx||0),a=p.visualAnim||(p.visualAnim={mode:'idle',phase:0,time:0,air:0});
  const next=!p.ground?'jump':speed>(a.mode==='run'?3.5:5.1)?'run':speed>.75?'walk':'idle';
+ const wasAir=a.mode==='jump';
+ if(next==='jump'){
+  const newRise=p.vy<-10&&(a.lastVy??0)>p.vy+5;
+  if(!wasAir||newRise){a.jumpMoving=speed>2.5;a.jumpStartVy=p.vy;a.air=0;}
+  a.landing=0;
+ }else if(wasAir){a.landing=speed>3.5?5:8;a.landingTotal=a.landing;}
+ else if(a.landing>0)a.landing--;
  if(next!==a.mode){
   const stride=(a.mode==='walk'||a.mode==='run')&&(next==='walk'||next==='run');
   if(!stride)a.phase=0;
@@ -127,16 +145,38 @@ function updateMatheusAnimation(p){
  }
  a.lastVy=p.vy;
 }
+// Impulso, subida, ápice, queda e contato usam a velocidade física existente.
+function jumpFrame(p,a){
+ const vy=p.vy||0;
+ if(vy<-3){
+  if(a.air<=1)return 0;
+  if(a.air<=3)return 1;
+  const rising=clamp((vy-(a.jumpStartVy??-14.8))/Math.max(1,-3-(a.jumpStartVy??-14.8)),0,1);
+  return rising<.35?2:rising<.70?3:4;
+ }
+ if(vy<0)return 5;
+ if(vy<3)return 6;
+ if(vy<7)return 7;
+ if(vy<12)return 8;
+ return 9;
+}
 function drawMatheus(c,p,portrait=false){
  const a=p.visualAnim||{mode:p.ground?'idle':'jump',phase:0,time:0,air:0};
  let sheet=matheusSheets[portrait?'idle':a.mode],index=0;
  if(portrait)index=0;
- else if(a.mode==='jump'){
-  index=p.vy>2?3:p.vy>-3?2:a.air<4?0:a.air<9?1:2;
+ else if(a.mode==='jump'||a.landing>0){
+  sheet=matheusSheets[a.jumpMoving?'jumpMoving':'jump'];
+  index=a.mode==='jump'?jumpFrame(p,a):a.landing>a.landingTotal*.45?10:11;
  }else if(a.mode==='idle')index=Math.floor(a.time/15)%sheet.count;
  else index=sheet.cycle[Math.floor(a.phase*sheet.cycle.length)%sheet.cycle.length];
  if(!sheet.ready||!sheet.frames[index])return false;
  const b=sheet.frames[index];
+ if(sheet.jumpGrid&&!portrait){
+  const scale=sheet.height/328;
+  // Mantém o mesmo pivô, escala e referência do chão durante o salto.
+  c.drawImage(b.image,-b.sw*.48*scale,30-sheet.floor*scale,b.sw*scale,b.sh*scale);
+  return true;
+ }
  if(sheet.grid&&!portrait){
   // 334 px de altura útil, chão em 347 px e quadril no centro da célula.
   // Não normaliza cada pose separadamente: os pés podem sair do chão no voo.
