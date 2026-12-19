@@ -1,0 +1,60 @@
+name: Deploy GeekFight Godot Preview
+
+on:
+  workflow_run:
+    workflows: ["Build GeekFight Godot Web Preview"]
+    types: [completed]
+    branches: ["godot-prototype"]
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy-godot-preview:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout stable HTML version
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download Godot Web build
+        uses: actions/download-artifact@v4
+        with:
+          name: geekfight-godot-web-preview
+          path: godot
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+
+      - name: Verify isolated preview
+        run: |
+          test -s godot/index.html
+          find godot -maxdepth 2 -type f -printf '%p (%s bytes)\\n'
+          echo "Godot preview is isolated under /godot/."
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload complete site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+          name: pages-godot-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: pages-godot-${{ github.run_id }}-${{ github.run_attempt }}
