@@ -199,7 +199,7 @@ function drawMatheus(c,p,portrait=false){
   index=a.mode==='jump'?jumpFrame(p,a):a.landing>a.landingTotal*.45?10:11;
  }else if(a.brakeAge!=null&&matheusSheets.dashBrake.ready){
   sheet=matheusSheets.dashBrake;index=6+Math.min(5,a.brakeAge);
- }else if(a.mode==='idle')index=Math.floor(a.time/15)%sheet.count;
+ }else if(a.mode==='idle'){const idleFlow=[0,1,2,3,4,5,4,3,2,1];index=idleFlow[Math.floor(a.time/7)%idleFlow.length];}
  else if(sheet.cycle)index=sheet.cycle[Math.floor(a.phase*sheet.cycle.length)%sheet.cycle.length];
  if(!sheet.ready||!sheet.frames[index]){
   sheet=matheusSheets.idle;index=0;
