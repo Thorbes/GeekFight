@@ -440,7 +440,7 @@ function statsPanel(id){
  const light=Object.values(k?.ground?.light||{}),heavy=Object.values(k?.ground?.heavy||{});
  const moves=light.length?light:Object.values(fighterKits.MATHEUS.ground.light);
  const strong=heavy.length?heavy:Object.values(fighterKits.MATHEUS.ground.heavy);
- const power=Math.max(...strong.map(a=>a.damage)),startup=Math.min(...moves.map(a=>a.start));
+ const power=Math.round(Math.max(...strong.map(a=>a.damage))*0.8),startup=Math.min(...moves.map(a=>a.start));
  const reach=Math.max(...moves.map(a=>a.reach)),recovery=Math.min(...moves.map(a=>a.missEnd));
  return '<div class="stats" title="Dados atuais dos golpes terrestres">'+[['Dano',power,20],['Início (f)',startup,12],['Alcance',reach,130],['Recup. (f)',recovery,25]].map(([n,v,m])=>'<div class="stat"><span>'+n+'</span><i><b style="width:'+Math.min(100,v/m*100)+'%"></b></i><em>'+v+'</em></div>').join('')+'</div>';
 }
@@ -619,7 +619,8 @@ function strike(p,q){
  const moves=isTrue?{...prev.moves}:{};moves[a.key]=(moves[a.key]||0)+1;
  const streak=isTrue?prev.trueHits+1:1,combo=linked?prev.hits+1:1;
  const punish=gameTime-q.lastDodgeAt<=38&&q.dodgeCD>0&&(!linked||gap>0);
- q.health-=a.damage*(p.awakened?1.16:1);
+ const dealtDamage=Math.max(1,Math.round(a.damage*0.8*(p.awakened?1.10:1)));
+  q.health-=dealtDamage;
  const accumulated=Math.max(0,100-q.health),power=(1+accumulated*a.growth)*(p.awakened?1.10:1);
  // A proteção não concede invulnerabilidade automática no N-ésimo golpe.
  // O tempo de stun diminui progressivamente enquanto o alvo não recupera ação,
@@ -642,13 +643,13 @@ function strike(p,q){
  q.dodge=0;q.dash=0;q.dashWindow=0;q.dashJump=0;q.sprint=false;q.wall=0;q.wallLock=0;
  q.gcWindow=0;q.chaseWindow=0;q.chaseDodge=false;q.holdDodgeArmed=heldEscape;q.dodgeBuffer=heldEscape?7:0;q.jumpBuffer=0;
  q.jumps=Math.max(q.jumps,1);q.lastHitSerial++;
- q.chain={source:p.i,last:gameTime,hits:combo,trueHits:streak,freeFrames:0,dodgeFrames:0,moves,totalDamage:(linked?prev.totalDamage:0)+a.damage};
+ q.chain={source:p.i,last:gameTime,hits:combo,trueHits:streak,freeFrames:0,dodgeFrames:0,moves,totalDamage:(linked?prev.totalDamage:0)+dealtDamage};
  p.combo=combo;p.comboT=75;
  if(matchPhase==='fight'&&roundNumber===roundsInMatch()&&!q.awakened&&q.health<=40&&q.health>0)triggerAwakening(q,p);
  const tag=punish?'PUNIÇÃO DE ESQUIVA':isTrue?'TRUE COMBO ×'+streak:linked?'STRING ×'+combo:'';
  if(tag)floaters.push({x:q.x,y:q.y-78,text:tag,life:48,color:isTrue?'#86f4fa':fighterPalette(p).accent});
  if(mode==='training'&&p.i===0){
-  lab.lastHit={move:moveLabel(a),damage:a.damage,total:q.chain.totalDamage,stun,force:Math.round(Math.hypot(q.vx,q.vy)*10)/10,combo,streak,gap,dodgeGap,kind:tag||'ACERTO',start:a.start,active:a.active,hitEnd:a.hitEnd,missEnd:a.missEnd,hitLock:a.hitLock,missLock:a.missLock};
+  lab.lastHit={move:moveLabel(a),damage:dealtDamage,total:q.chain.totalDamage,stun,force:Math.round(Math.hypot(q.vx,q.vy)*10)/10,combo,streak,gap,dodgeGap,kind:tag||'ACERTO',start:a.start,active:a.active,hitEnd:a.hitEnd,missEnd:a.missEnd,hitLock:a.hitLock,missLock:a.missLock};
  }
  burst(q.x,q.y,fighterPalette(p).accent,19,9);burst(q.x,q.y,'#fff2d0',7,11);
  rings.push({x:q.x,y:q.y,r:9,life:15,color:fighterPalette(p).accent});hitStop=Math.max(hitStop,(p.fighterId??p.i)===0?(a.kind==='light'?1:3):(a.kind==='light'?3:6));shake=Math.max(shake,(p.fighterId??p.i)===0?(a.kind==='light'?2.5:7):(a.kind==='light'?5:10));audio('hit');if(q.health<=0)knockOut(q);updateHUD();
