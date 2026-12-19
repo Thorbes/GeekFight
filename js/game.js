@@ -788,9 +788,9 @@ function resolveFighterCollision(){
  const minGap=44,dx=b.x-a.x,overlap=minGap-Math.abs(dx);
  if(overlap>0){
   const dir=dx===0?(a.i===0?1:-1):Math.sign(dx),half=overlap/2;
-  a.x=clamp(a.x-dir*half,34,W-34);b.x=clamp(b.x+dir*half,34,W-34);
+  a.x=clamp(a.x-dir*half,platforms[0].x+22,platforms[0].x+platforms[0].w-22);b.x=clamp(b.x+dir*half,platforms[0].x+22,platforms[0].x+platforms[0].w-22);
   if(a.vx*dir>0)a.vx=0;if(b.vx*dir<0)b.vx=0;
-  const gap=b.x-a.x;if(Math.abs(gap)<minGap){if(a.x<=34)b.x=clamp(a.x+minGap,34,W-34);else if(b.x>=W-34)a.x=clamp(b.x-minGap,34,W-34)}
+  const gap=b.x-a.x;if(Math.abs(gap)<minGap){if(a.x<=platforms[0].x+22)b.x=clamp(a.x+minGap,platforms[0].x+22,platforms[0].x+platforms[0].w-22);else if(b.x>=platforms[0].x+platforms[0].w-22)a.x=clamp(b.x-minGap,platforms[0].x+22,platforms[0].x+platforms[0].w-22)}
  }
  a.facing=b.x>=a.x?1:-1;b.facing=a.x>=b.x?1:-1;
 }
