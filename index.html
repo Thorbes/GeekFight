@@ -36,9 +36,61 @@
 .combat-card .stocks:after{content:attr(data-count);display:block;color:#fff;font-size:12px;font-weight:1000;line-height:1;text-shadow:0 1px 3px #000}
 .combat-card.eliminated{opacity:.35}
 @media(max-width:850px){.hud{padding:7px;gap:5px}.hud .time{top:7px;left:7px}.roster{max-width:82%;gap:7px}.combat-card{width:51px;gap:2px}.combat-card .tag{font-size:9px}.combat-card .portrait{width:39px;height:39px}.combat-card .portrait:before{inset:-5px;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 2.5px))}.combat-card .stocks{height:11px}.combat-card .stocks:after{font-size:10px}}
+
+/* GeekFight V0.14 — navegação inicial; HUD de combate permanece intacto. */
+body:has(#overlay:not([hidden])){background:#071522}
+body:has(#overlay:not([hidden]))>header{display:none}
+.game-shell:has(#overlay:not([hidden])){width:100%;max-width:none;padding:0}
+.game-shell:has(#overlay:not([hidden])) .game{width:100%;height:100dvh;max-height:none;min-height:0;aspect-ratio:auto;margin:0;border:0;border-radius:0;box-shadow:none}
+#overlay[data-screen]{display:flex;align-items:safe center;justify-content:flex-start;padding:clamp(22px,5vw,76px);overflow:auto;backdrop-filter:none;background:#081522 url('assets/Menu_Matheus_V014.png') center center/cover no-repeat;isolation:isolate}
+#overlay[data-screen][hidden]{display:none}
+#overlay[data-screen]::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,11,22,.36),rgba(3,11,22,.20) 46%,transparent 75%);pointer-events:none;z-index:-1}
+#overlay[data-screen] .modal.main-menu{width:min(100%,620px);max-width:48vw;max-height:none;margin:auto 0;padding:0;text-align:left;position:relative;display:flex;flex-direction:column;justify-content:center}
+#overlay .menu-brand{font-family:Impact,'Arial Black',system-ui,sans-serif;font-weight:1000;font-size:clamp(49px,7.1vw,102px);font-style:italic;letter-spacing:-.055em;line-height:.94;text-shadow:0 5px 0 #113e4a,0 8px 28px #0008;margin:0 0 20px;white-space:nowrap}
+#overlay .menu-brand span{color:#58f1d4}
+#overlay .modal h1{font-size:clamp(21px,2.3vw,32px);font-weight:900;color:#edf7f8;letter-spacing:-.025em;line-height:1.13;margin:0 0 13px;text-transform:uppercase;font-style:normal}
+#overlay .modal p{font-size:clamp(12px,1.15vw,15px);color:#ccdce1;line-height:1.45;margin:0 0 16px;max-width:550px}
+#overlay .modal p[hidden],#overlay .modal .muted[hidden]{display:none}
+#overlay .mode-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#overlay .mode-buttons .menu-card{color:#e8f6fa;position:relative;isolation:isolate;min-width:0;min-height:76px;display:flex;align-items:center;justify-content:flex-start;gap:12px;text-align:left;text-transform:none;letter-spacing:0;border-radius:6px;border:1px solid #397487;background:linear-gradient(125deg,#163344f5,#0d2434ee);box-shadow:0 4px 0 #030d17ad;overflow:hidden;padding:12px 13px;transition:background .16s,border-color .16s,transform .16s,box-shadow .16s;cursor:pointer}
+#overlay .menu-card::after{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:#388a91;z-index:-1}
+#overlay .menu-card:hover,#overlay .menu-card:focus-visible{background:linear-gradient(120deg,#254f57,#154359);border-color:#79ffe2;transform:translateY(-2px);box-shadow:0 6px 0 #030d17ad,0 0 18px #53f0d924}
+#overlay .menu-card:active{transform:translateY(1px);box-shadow:0 1px 0 #030d17ad}
+#overlay .menu-card .menu-icon{display:grid;place-items:center;flex:0 0 42px;height:42px;border:1px solid #75c9c45c;background:#1b5b5d75;color:#a7fff0;border-radius:8px;font-size:23px;font-weight:950;font-style:italic;line-height:1}
+#overlay .menu-card .menu-copy{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+#overlay .menu-card .menu-title{font-size:clamp(14px,1.5vw,20px);font-weight:1000;text-transform:uppercase;line-height:1.03;letter-spacing:.015em}
+#overlay .menu-card small{font-size:clamp(10px,.95vw,13px);line-height:1.22;font-weight:650;opacity:1;color:#c4d7e0;letter-spacing:0;text-transform:none}
+#overlay .menu-card small:empty{display:none}
+#overlay .menu-card .menu-arrow{flex:0 0 auto;font-weight:900;color:#94e4d7;font-size:21px;line-height:1}
+#overlay .menu-card.featured{grid-column:1/-1;min-height:86px;border-color:#51e6c5;background:linear-gradient(110deg,#1eaa91,#115661 78%);padding:15px 17px;box-shadow:0 5px 0 #062b2e}
+#overlay .menu-card.featured::after{background:#95ffe8;width:6px}
+#overlay .menu-card.featured .menu-title{font-size:clamp(19px,2.6vw,32px)}
+#overlay .menu-card.featured .menu-icon{height:50px;flex-basis:50px;font-size:25px;border-color:#b7fff0aa;background:#0c5b5e88;color:#fff}
+#overlay .menu-card.featured small{color:#e6fffa}
+#overlay .menu-card.featured:hover{background:linear-gradient(110deg,#35c7a4,#167784)}
+#overlay .menu-card.pending .menu-icon{border-color:#c5915090;background:#493526;color:#ffc479}
+#overlay .menu-card.pending::after{background:#c48c4c}
+#overlay .menu-card.pending small{color:#ffd2a2}
+#overlay .menu-card.menu-back{grid-column:1/-1;width:max-content;min-height:0;padding:9px 14px;border:1px solid #6f8e99;background:#102434b8;margin-top:3px;box-shadow:none}
+#overlay .menu-card.menu-back::after,#overlay .menu-card.menu-back .menu-arrow{display:none}
+#overlay .menu-card.menu-back .menu-icon{height:25px;flex-basis:25px;font-size:19px;border:0;background:none}
+#overlay .menu-card.menu-back .menu-title{font-size:13px}
+#overlay .modal .muted{color:#b4c7cf;margin:13px 0 0;font-size:12px;line-height:1.4;display:block}
+#overlay .menu-footer{display:flex;align-items:center;gap:13px;margin:17px 0 0;color:#9eb9c4;font-size:11px;font-weight:700;letter-spacing:.04em;flex-wrap:wrap}
+#overlay .menu-footer button{color:#d5f1ed;font-size:12px;padding:7px 10px;border:1px solid #648f9d80;border-radius:5px;background:#0b2231b0}
+#overlay .menu-footer button:hover{background:#215257}
+#overlay .menu-footer button:focus-visible{outline-color:#8bffe5}
+#overlay .menu-version{margin-right:auto}
+#overlay[data-screen]:not([data-screen="home"]) .menu-brand{font-size:clamp(35px,4.7vw,65px);margin-bottom:15px}
+#overlay[data-screen]:not([data-screen="home"]) .menu-card.featured{min-height:76px}
+@media(max-width:900px){#overlay[data-screen]{padding:28px;background-position:58% center}#overlay[data-screen] .modal.main-menu{max-width:min(65vw,590px)}#overlay[data-screen]::before{background:linear-gradient(90deg,#061321ee,#0613219c 53%,#06132108 94%)}#overlay .menu-card{gap:8px}#overlay .menu-card .menu-icon{flex-basis:34px;height:34px;font-size:19px}#overlay .menu-card .menu-arrow{font-size:16px}}
+@media(max-width:620px){#overlay[data-screen]{padding:20px;background-position:67% center;align-items:center}#overlay[data-screen]::before{background:linear-gradient(90deg,#061321ed,#061321b3),linear-gradient(0deg,#061321bd,transparent 60%)}#overlay[data-screen] .modal.main-menu{max-width:none;width:100%}#overlay .menu-brand{font-size:clamp(39px,10vw,66px)}#overlay .mode-buttons{gap:8px}#overlay .menu-card{min-height:74px;padding:10px;gap:7px}#overlay .menu-card .menu-title{font-size:14px}#overlay .menu-card small{font-size:11px}#overlay .menu-card .menu-icon{flex-basis:28px;height:32px;font-size:16px}#overlay .menu-card .menu-arrow{display:none}#overlay .menu-card.featured{min-height:78px}}
+@media(max-height:600px) and (min-width:621px){#overlay[data-screen]{padding:16px 36px}#overlay[data-screen] .modal.main-menu{max-width:min(58vw,620px)}#overlay .menu-brand{font-size:46px;margin-bottom:8px}#overlay .modal h1{font-size:21px;margin-bottom:8px}#overlay .modal p{margin-bottom:8px}#overlay .mode-buttons{gap:6px}#overlay .mode-buttons .menu-card{min-height:56px;padding:8px 11px}#overlay .menu-card.featured{min-height:63px}#overlay .menu-card .menu-icon,#overlay .menu-card.featured .menu-icon{flex-basis:33px;height:33px;font-size:18px}#overlay .menu-card .menu-title{font-size:15px}#overlay .menu-card.featured .menu-title{font-size:21px}#overlay .menu-footer{margin-top:9px}#overlay .modal .muted{margin-top:7px}}
+@media(prefers-reduced-motion:reduce){#overlay .menu-card{transition:none}}
+
 </style></head><body>
-<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.13</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
-<main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
+<header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.14</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
+<main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div><div class="overlay" id="overlay" data-screen="home"><div class="modal main-menu" id="modal"><div class="menu-brand">GEEK<span>FIGHT</span></div><h1 id="modalTitle">Menu principal</h1><p id="modalSub" hidden></p><div class="mode-buttons" id="modeButtons"></div><div class="muted" id="modalHint"></div><div class="menu-footer"><span class="menu-version">PROTÓTIPO V0.14</span><button id="menuSound" type="button" aria-label="Alternar som">Som ligado</button><button id="menuFull" type="button" aria-label="Alternar tela cheia">Tela cheia · F</button></div></div></div><div class="loading" id="loading"><div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-track"><i></i></div><span>CARREGANDO...</span></div></section>
 <div class="touch" aria-label="Controles de toque"><div><button data-key="KeyA">◀</button><button data-key="KeyD">▶</button><button data-key="KeyW">▲</button><button data-key="KeyS">▼</button><button data-key="Space">Pular</button></div><div><button data-key="Mouse0">Leve</button><button data-key="Mouse2">Forte</button><button data-key="ShiftLeft">Dash</button></div></div>
 <div class="bottom"><div class="controls"><div class="controlgroup"><span class="side">P1</span><span class="command"><kbd>A</kbd><kbd>D</kbd> andar</span><span class="command"><kbd>W</kbd><kbd>S</kbd> direção</span><span class="command"><kbd>Espaço</kbd> pular</span><span class="command"><kbd>Mouse E.</kbd> leve</span><span class="command"><kbd>Mouse D.</kbd> forte</span><span class="command"><kbd>Shift</kbd> dash/esquiva</span></div><div class="controlgroup"><span class="side p2">P2 LOCAL</span><span class="command"><kbd>←</kbd><kbd>→</kbd> andar</span><span class="command"><kbd>↑</kbd><kbd>↓</kbd> direção</span><span class="command"><kbd>Shift dir.</kbd> pular</span><span class="command"><kbd>K</kbd> leve</span><span class="command"><kbd>L</kbd> forte</span><span class="command"><kbd>;</kbd> dash/esquiva</span></div></div><div class="mapinfo"><strong>ESTAÇÃO NIMBUS</strong>3 vidas</div></div><div class="note">Espaço: pulo + 2 pulos aéreos. A/D + Shift: dash; Shift + Espaço: dash jump. S: queda rápida. Encosta na parede e pula para recuperar. Esc pausa · F alterna tela cheia.</div></main>
 <script>
@@ -316,13 +368,60 @@ function reset(m=mode){mode=m;players=Array.from({length:m==='teams'||m==='ffa'?
 function updateHUD(){players.forEach(p=>{const c=$('card'+p.i);if(!c)return;const damage=Math.max(0,Math.round(100-p.health));c.style.setProperty('--damage',damageColor(damage));c.classList.toggle('eliminated',p.out);const stockEl=$('stocks'+p.i);stockEl.dataset.count=p.stocks});let t=Math.floor(gameTime/60);$('clock').textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 
 function showToast(s,t=62){$('toast').textContent=s;$('toast').classList.add('show');toastTime=t}
-function menuPage(title,sub,items,hint=''){state='menu';$('overlay').hidden=false;$('modalTitle').textContent=title;$('modalSub').hidden=!sub;$('modalSub').textContent=sub;$('modalHint').textContent=hint;$('modeButtons').innerHTML='';items.forEach(([label,detail,action],i)=>{let b=document.createElement('button');if(i===0)b.className='primary';b.textContent=label;let small=document.createElement('small');small.textContent=detail;b.append(small);b.onclick=()=>{audio('jump');action()};$('modeButtons').append(b)});$('pause').textContent='Pausar';keys.clear();pressed.clear()}
-function openMenu(){menuPage('Menu principal','',[['Treino','',trainingMenu],['História','',storyMenu],['Online','',onlineMenu],['Configurações','',settingsMenu]])}
-function trainingMenu(){menuPage('Treino','Escolhe como testar a arena.',[['Alvo imóvel','',()=>reset('training')],['1v1','vs. computador',()=>reset('cpu')],['2v2','com bots',()=>reset('teams')],['Todos contra todos','4 lutadores',()=>reset('ffa')],['Duelo local','2 jogadores',()=>reset('local')],['Voltar','',openMenu]])}
-function storyMenu(){menuPage('História','O modo campanha ainda está em desenvolvimento.',[['Voltar','',openMenu]])}
-function onlineMenu(){menuPage('Online','O multiplayer pela internet ainda não está disponível. Testa os formatos com bots no treino.',[['1v1','Treino com bot',()=>reset('cpu')],['2v2','Treino com bots',()=>reset('teams')],['1v1v1v1','Treino com bots',()=>reset('ffa')],['Voltar','',openMenu]])}
-function settingsMenu(){menuPage('Configurações','',[['Som: '+(muted?'desativado':'ativado'),'',()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';settingsMenu()}],['Tela cheia','',()=>$('full').click()],['Voltar','',openMenu]],'P1: A/D mover, W/S direção, Espaço pular, mouse esquerdo/direito atacar, Shift esquerdo: dash/esquiva.')}
-
+let menuBackAction=null;
+function menuPage(title,sub,items,hint='',screen='sub'){
+ state='menu';$('overlay').dataset.screen=screen;$('overlay').hidden=false;
+ $('modalTitle').textContent=title;$('modalSub').hidden=!sub;$('modalSub').textContent=sub;
+ $('modalHint').textContent=hint;$('modalHint').hidden=!hint;$('modeButtons').innerHTML='';
+ $('menuSound').textContent=muted?'Som desligado':'Som ligado';
+ menuBackAction=null;
+ items.forEach(([label,detail,action,meta={}],i)=>{
+  const b=document.createElement('button');b.type='button';b.className='menu-card';
+  if(meta.featured||(!meta.back&&i===0&&screen!=='home'&&!meta.pending))b.classList.add('featured');
+  if(meta.pending)b.classList.add('pending');
+  if(meta.back){b.classList.add('menu-back');menuBackAction=action}
+  const icon=document.createElement('span');icon.className='menu-icon';icon.setAttribute('aria-hidden','true');icon.textContent=meta.icon||(meta.back?'←':'›');
+  const copy=document.createElement('span');copy.className='menu-copy';
+  const name=document.createElement('span');name.className='menu-title';name.textContent=label;
+  const small=document.createElement('small');small.textContent=detail||'';copy.append(name,small);
+  const arrow=document.createElement('span');arrow.className='menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
+  b.append(icon,copy,arrow);b.onclick=()=>{audio('jump');action()};$('modeButtons').append(b)
+ });
+ $('pause').textContent='Pausar';keys.clear();pressed.clear();
+}
+const backItem=()=>['Voltar','',openMenu,{icon:'←',back:true}];
+function openMenu(){menuPage('Escolha seu modo','',[
+ ['Jogar','1v1 · 2v2 · Todos contra todos',playMenu,{featured:true,icon:'VS'}],
+ ['Treino','Arena de prática',trainingMenu,{icon:'◎'}],
+ ['Online','Em desenvolvimento',onlineMenu,{icon:'↗',pending:true}],
+ ['História','Em desenvolvimento',storyMenu,{icon:'▤',pending:true}],
+ ['Configurações','Som e controles',settingsMenu,{icon:'⚙'}]
+],'','home')}
+function playMenu(){menuPage('Jogar','Selecione o formato da partida.',[
+ ['1v1','Você contra o computador',()=>reset('cpu'),{icon:'1v1'}],
+ ['2v2','Partida em equipe com bots',()=>reset('teams'),{icon:'2v2'}],
+ ['Todos contra todos','Quatro lutadores',()=>reset('ffa'),{icon:'4'}],
+ ['Duelo local','Dois jogadores neste computador',()=>reset('local'),{icon:'2'}],backItem()
+],'','play')}
+function trainingMenu(){menuPage('Treino','Pratique na Estação Nimbus.',[
+ ['Alvo imóvel','Laboratório de movimentos',()=>reset('training'),{icon:'◎'}],
+ ['1v1','Contra o computador',()=>reset('cpu'),{icon:'1v1'}],
+ ['2v2','Com bots',()=>reset('teams'),{icon:'2v2'}],
+ ['Todos contra todos','Quatro lutadores',()=>reset('ffa'),{icon:'4'}],
+ ['Duelo local','Dois jogadores',()=>reset('local'),{icon:'2'}],backItem()
+],'','training')}
+function storyMenu(){menuPage('História','A campanha ainda está em desenvolvimento.',[backItem()],'','story')}
+function onlineMenu(){menuPage('Online','Multiplayer pela internet ainda não disponível. Teste os formatos abaixo com bots.',[
+ ['1v1','Treino com bot',()=>reset('cpu'),{icon:'1v1'}],
+ ['2v2','Treino com bots',()=>reset('teams'),{icon:'2v2'}],
+ ['1v1v1v1','Treino com bots',()=>reset('ffa'),{icon:'4'}],backItem()
+],'','online')}
+function settingsMenu(){menuPage('Configurações','',[
+ ['Som: '+(muted?'desativado':'ativado'),'Efeitos sonoros',()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';settingsMenu()},{icon:'♪'}],
+ ['Tela cheia','Também disponível com F',()=>$('full').click(),{icon:'⛶'}],backItem()
+],'P1: A/D mover · W/S direção · Espaço pular · Cliques esquerdo/direito atacar · Shift esquerdo dash/esquiva.','settings')}
+$('menuSound').onclick=()=>{$('sound').click();$('menuSound').textContent=muted?'Som desligado':'Som ligado'};
+$('menuFull').onclick=()=>$('full').click();
 function pause(){if(state==='playing'){state='paused';$('pause').textContent='Continuar';showToast('PAUSADO',999999);keys.clear();pressed.clear()}else if(state==='paused'){state='playing';$('pause').textContent='Pausar';toastTime=0;$('toast').classList.remove('show');canvas.focus()}}
 function audio(type){if(muted)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;let f=type==='hit'?125:type==='ko'?440:type==='jump'?320:180;o.type=type==='hit'?'triangle':type==='ko'?'sawtooth':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(type==='ko'?80:f*(type==='jump'?1.8:.5),t+.14);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2)}catch(e){}}
 function burst(x,y,color,n=12,vel=5){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,vel);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(12,34),max:34,size:rand(2,5),color})}}
@@ -481,6 +580,7 @@ function resizeCanvas(){
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
 }
 resizeCanvas();
+if(typeof ResizeObserver==='function')new ResizeObserver(resizeCanvas).observe($('game'));
 window.addEventListener('resize',resizeCanvas,{passive:true});
 function draw(dt){
  updateCamera(dt);ctx.clearRect(0,0,W,H);scenery(ctx);
@@ -497,7 +597,7 @@ function draw(dt){
 players=[makePlayer(0),makePlayer(1)];buildHUD();updateHUD();openMenu();setTimeout(()=>$('loading').hidden=true,1350);
 
 let last=performance.now(),acc=0;function loop(now){let dt=Math.min(100,now-last);last=now;acc+=dt;let steps=0;while(acc>=1000/60&&steps<6){frame++;physics();acc-=1000/60;steps++;pressed.clear()}draw(dt);requestAnimationFrame(loop)}requestAnimationFrame(loop);
-const supported=new Set(bindings.flat());window.addEventListener('keydown',e=>{if(supported.has(e.code)||e.code==='Escape'||e.code==='Space'){if(!/BUTTON|SELECT/.test(document.activeElement.tagName))e.preventDefault()}if(e.code==='KeyF'&&!e.repeat){e.preventDefault();toggleFullscreen();return}if(e.code==='Escape'&&!e.repeat){if($('shell').classList.contains('immersive')){toggleFullscreen();return}pause();return}if(supported.has(e.code)){if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
+const supported=new Set(bindings.flat());window.addEventListener('keydown',e=>{if(supported.has(e.code)||e.code==='Escape'||e.code==='Space'){if(!/BUTTON|SELECT/.test(document.activeElement.tagName))e.preventDefault()}if(e.code==='KeyF'&&!e.repeat){e.preventDefault();toggleFullscreen();return}if(e.code==='Escape'&&!e.repeat){if($('shell').classList.contains('immersive')){toggleFullscreen();return}if(state==='menu'&&menuBackAction){menuBackAction();return}pause();return}if(supported.has(e.code)){if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
 canvas.addEventListener('pointerdown',e=>{if(state!=='playing'||e.pointerType==='touch')return;if(e.button===0||e.button===2){e.preventDefault();canvas.focus();pressed.add('Mouse'+e.button)}});canvas.addEventListener('contextmenu',e=>e.preventDefault());$('restart').onclick=()=>state==='menu'?trainingMenu():reset();$('menuBtn').onclick=()=>openMenu();$('pause').onclick=pause;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';if(!muted)audio('jump')};$('full').onclick=toggleFullscreen;$('exitFull').onclick=toggleFullscreen;document.addEventListener('fullscreenchange',syncFullscreen);
 function syncFullscreen(){let active=!!document.fullscreenElement||$('shell').classList.contains('immersive');$('exitFull').hidden=!active;$('full').setAttribute('aria-pressed',String(active));$('full').textContent=active?'⛶ Sair da tela cheia':'⛶ Tela cheia';resizeCanvas();if(state==='playing')canvas.focus()}
 async function toggleFullscreen(){let shell=$('shell');if(document.fullscreenElement){await document.exitFullscreen();syncFullscreen();return}if(shell.classList.contains('immersive')){shell.classList.remove('immersive');document.body.classList.remove('game-immersive');syncFullscreen();return}try{if(!shell.requestFullscreen)throw Error('unsupported');await shell.requestFullscreen()}catch{shell.classList.add('immersive');document.body.classList.add('game-immersive')}syncFullscreen()}
