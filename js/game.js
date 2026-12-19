@@ -524,7 +524,7 @@ function bot(p){let q=players.filter(q=>enemies(p,q)&&!q.out&&!q.respawn).sort((
 o.x=abs>65?Math.sign(dx):0;if(p.aiWait===0&&dy<-65&&p.jumps>0){o.jump=true;p.aiWait=25}if(dy>100&&p.ground&&p.platform&&!p.platform.main)o.down=true;if(abs<115&&Math.abs(dy)<50&&p.ground&&p.aiAttack===0&&!p.attack){o.light=Math.random()<.65;o.heavy=!o.light;p.aiAttack=15+Math.random()*20;o.x=Math.sign(dx);if(Math.random()<.18)o.down=true;else if(Math.random()<.2){o.up=true;o.x=0}}if(q.attack&&abs<95&&Math.abs(dy)<55&&p.dodgeCD===0&&Math.random()<.05){o.dodge=true;o.x=p.ground?0:-Math.sign(dx)}else if(p.ground&&abs>190&&!p.dashCD&&Math.random()<.016)o.dodge=true;return o}
 // V0.19 — dados por LUTADOR (não por arma e não por paridade do índice).
 // dano, preparação, ativo, recuperação acerto/erro, largura/altura,
-// lançamento X/Y, atordoamento, crescimento da força, bloqueio pós-acerto/erro.
+// lançamento X/Y, atordoamento e bloqueio pós-acerto/erro.
 function combatMove(damage,start,active,hitEnd,missEnd,reach,height,kx,ky,stun,hitLock,missLock){
   return {damage,start,active,hitEnd,missEnd,reach,height,kx,ky,stun,hitLock,missLock};
 }
