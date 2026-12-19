@@ -404,7 +404,7 @@ let selectionBack=playMenu,matchLoading=false;
 const playerName=(i,m)=>i===0?'P1 · VOCÊ':m==='local'?'P2 · LOCAL':m==='training'?'P2 · ALVO':'P'+(i+1)+' · CPU';
 const stageColor=(id)=>palette[id].accent;
 const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':id===4?'Punhos · Ferrão':'Manoplas · protótipo';
-const deniBoyArt=new Image();deniBoyArt.decoding='async';deniBoyArt.src='lutadores/DeniBoy/ea06f7e4-60cb-4fd4-b07f-d2412a6401da.webp';
+const deniBoyArt=new Image();deniBoyArt.decoding='async';deniBoyArt.onload=()=>{if(typeof paintMenuPreviews==='function')paintMenuPreviews();if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();};deniBoyArt.src='lutadores/DeniBoy/ea06f7e4-60cb-4fd4-b07f-d2412a6401da.webp';
 function drawDeniBoy(c,p,portrait=false){
  if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
  const h=portrait?66:104,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
