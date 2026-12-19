@@ -102,6 +102,29 @@ body:has(#overlay:not([hidden]))>header{display:none}
 #lab .lab-readout{background:#10192a;border:1px solid #34435f;padding:6px 8px;border-radius:6px;color:#d8edff;font-size:11px;white-space:pre-line;min-height:64px;line-height:1.45;font-variant-numeric:tabular-nums}
 #lab .lab-status{font-weight:800;color:#92f2e6}
 @media(max-width:650px){#lab{width:min(245px,calc(100% - 16px));left:8px;bottom:8px;max-height:calc(100% - 76px)}#lab summary{padding:6px 9px}}
+
+/* V0.22 — telas de modo, seleção de lutadores e apresentação de carregamento */
+#overlay[data-screen="fighters"]{background:#071321 url('assets/Menu_Matheus_V014.png') center/cover no-repeat}
+#overlay[data-screen="fighters"]::before{background:linear-gradient(90deg,#061321f2,#061321d9 58%,#06132165)}
+#overlay[data-screen="fighters"] .modal.main-menu{width:min(1120px,100%);max-width:100%;margin:auto}
+#overlay[data-screen="fighters"] .mode-buttons{grid-template-columns:repeat(4,minmax(0,1fr))}
+#overlay[data-screen="fighters"] .menu-card{min-height:150px;flex-direction:column;align-items:stretch;justify-content:space-between;padding:12px}
+#overlay[data-screen="fighters"] .menu-card .menu-icon{width:100%;height:76px;flex-basis:76px;font-size:30px;background:linear-gradient(145deg,#234d63,#101e32);border:2px solid var(--fighter-accent,#5ef5e3)}
+#overlay[data-screen="fighters"] .menu-card .menu-copy{gap:5px}
+#overlay[data-screen="fighters"] .menu-card .menu-title{font-size:17px}
+#overlay[data-screen="fighters"] .menu-card small{font-size:11px}
+#overlay[data-screen="fighters"] .menu-card .menu-arrow{display:none}
+#overlay[data-screen="fighters"] .menu-card.picked{border-color:#fff;background:linear-gradient(145deg,#245c5d,#123344);box-shadow:0 0 0 2px #5ef5e3,0 0 22px #5ef5e355}
+#overlay[data-screen="fighters"] .menu-card.menu-back{min-height:0;flex-direction:row;align-items:center;width:max-content}
+.gf-select-status{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+.gf-select-status span{padding:7px 11px;border:1px solid #54718b;background:#10283a;color:#dff8f4;border-radius:5px;font-size:12px;font-weight:900}
+.gf-select-status .active{border-color:#5ef5e3;color:#5ef5e3}
+.gf-loading-versus{display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,70px);width:min(900px,90%);padding:22px}
+.gf-loading-fighter{width:35%;text-align:center;border:1px solid #59758b;background:#10253acc;padding:18px 10px;border-radius:9px}
+.gf-loading-fighter strong{display:block;font-size:clamp(18px,3vw,34px);font-style:italic}
+.gf-loading-fighter small{color:#a9c7d1;letter-spacing:.15em}
+.gf-loading-vs{font-size:clamp(28px,5vw,58px);font-weight:1000;color:#5ef5e3;font-style:italic}
+@media(max-width:700px){#overlay[data-screen="fighters"] .mode-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}#overlay[data-screen="fighters"] .menu-card{min-height:120px}#overlay[data-screen="fighters"] .menu-card .menu-icon{height:52px;flex-basis:52px}.gf-loading-versus{gap:8px;padding:8px}.gf-loading-fighter{padding:12px 5px}}
 </style></head><body>
 <header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.21</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div>
@@ -514,6 +537,49 @@ function settingsMenu(){menuPage('Configurações','',[
  ['Som: '+(muted?'desativado':'ativado'),'Efeitos sonoros',()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';settingsMenu()},{icon:'♪'}],
  ['Tela cheia','Também disponível com F',()=>$('full').click(),{icon:'⛶'}],backItem()
 ],'P1: A/D mover · W/S direção · Espaço pular · Cliques esquerdo/direito atacar · Shift esquerdo dash/esquiva.','settings')}
+
+/* V0.22 — seleção dos lutadores antes da partida */
+const gfOriginalPalette=palette.slice();
+let gfPendingMode='cpu',gfPlayerCount=2,gfPickTurn=0,gfPicks=[0,1,2,3];
+const gfRoster=[
+ {name:'MATHEUS',desc:'Duas espadas · equilibrado',icon:'⚔',color:'#5ef5e3'},
+ {name:'TREM-BALA',desc:'Agressivo · velocidade',icon:'➤',color:'#ff9d52'},
+ {name:'FAÍSCA II',desc:'Ágil · pressão',icon:'✦',color:'#c7a5ff'},
+ {name:'TREM-BALA II',desc:'Força · impacto',icon:'✹',color:'#c6ff74'}
+];
+function gfChooseMode(m){gfPendingMode=m;gfPlayerCount=(m==='teams'||m==='ffa')?4:2;gfPicks=Array.from({length:4},(_,i)=>i%gfRoster.length);gfPickTurn=0;gfCharacterSelect()}
+function gfCharacterSelect(){
+ const names=gfPlayerCount===2?['P1','CPU / P2']:['P1','P2 / CPU','P3 / CPU','P4 / CPU'];
+ menuPage('Escolha os lutadores','Selecione um personagem para cada participante. A seleção fica destacada até iniciar.',[
+ ...gfRoster.map((r,i)=>[r.name,r.desc,()=>{gfPicks[gfPickTurn]=i;if(gfPickTurn<gfPlayerCount-1)gfPickTurn++;gfCharacterSelect()}, {icon:r.icon}]),
+ ['INICIAR LUTA','Confirmar personagens e entrar na arena',gfStartSelected,{icon:'VS',featured:true}],
+ ['Voltar aos modos','',playMenu,{icon:'←',back:true}]
+ ],'Escolhendo: '+names[gfPickTurn]+' · '+(gfPickTurn+1)+' de '+gfPlayerCount,'fighters');
+ const cards=[...$('modeButtons').querySelectorAll('.menu-card')];
+ gfRoster.forEach((r,i)=>{const b=cards[i];b.style.setProperty('--fighter-accent',r.color);b.classList.toggle('picked',gfPicks[gfPickTurn]===i);b.querySelector('.menu-icon').style.color=r.color;b.querySelector('.menu-icon').textContent=r.icon;});
+ const status=document.createElement('div');status.className='gf-select-status';status.style.gridColumn='1/-1';status.innerHTML=gfPicks.slice(0,gfPlayerCount).map((n,i)=>'<span class="'+(i===gfPickTurn?'active':'')+'">'+names[i]+': '+gfRoster[n].name+'</span>').join('');$('modeButtons').prepend(status);
+ const start=cards[gfRoster.length];if(start)start.style.gridColumn='1/-1';
+}
+function gfStartSelected(){
+ const order=gfPicks.slice(0,gfPlayerCount);
+ for(let i=0;i<palette.length;i++)palette[i]=gfOriginalPalette[order[i]??i%gfOriginalPalette.length];
+ reset(gfPendingMode);
+}
+const gfBaseReset=reset;
+reset=function(m=mode){
+ gfBaseReset(m);
+ const loading=$('loading');if(!loading)return;
+ const labels=players.slice(0,2).map(p=>palette[p.i]?.name||'LUTADOR');
+ loading.innerHTML='<div class="loading-logo">GEEK<span>FIGHT</span></div><div class="gf-loading-versus">'+labels.map(n=>'<div class="gf-loading-fighter"><small>PRONTO PARA LUTAR</small><strong>'+n+'</strong></div>').join('<div class="gf-loading-vs">VS</div>')+'</div><div class="loading-track"><i></i></div><span>PREPARANDO A ARENA · ESTAÇÃO NIMBUS</span>';
+ loading.hidden=false;clearTimeout(window.gfLoadingTimer);window.gfLoadingTimer=setTimeout(()=>{loading.hidden=true},1250);
+};
+playMenu=function(){menuPage('Escolha o modo','Defina o formato da partida antes de escolher os lutadores.',[
+ ['1v1','Você contra o computador',()=>gfChooseMode('cpu'),{icon:'1V1',featured:true}],
+ ['2v2','Duas equipes com bots',()=>gfChooseMode('teams'),{icon:'2V2'}],
+ ['Todos contra todos','Quatro lutadores na arena',()=>gfChooseMode('ffa'),{icon:'4'}],
+ ['Duelo local','Dois jogadores neste computador',()=>gfChooseMode('local'),{icon:'P2'}],
+ ['Voltar','Menu principal',openMenu,{icon:'←',back:true}]
+ ],'','play')};
 $('menuSound').onclick=()=>{$('sound').click();$('menuSound').textContent=muted?'Som desligado':'Som ligado'};
 $('menuFull').onclick=()=>$('full').click();
 function pause(){if(state==='playing'){state='paused';$('pause').textContent='Continuar';showToast('PAUSADO',999999);keys.clear();pressed.clear()}else if(state==='paused'){state='playing';$('pause').textContent='Pausar';toastTime=0;$('toast').classList.remove('show');canvas.focus()}}
