@@ -294,7 +294,7 @@ function updateLab(){
  syncLab();
  const data=lab.lastHit,p=players[0],q=players[1],a=p?.attack;
  const attackInfo=a?'Golpe atual: '+moveLabel(a)+' '+a.t+'/'+(a.start+a.active+a.end)+'f\n':'';
- const botInfo=q?'Bot: '+Math.round(Math.max(0,100-q.health))+'% · stun '+q.stun+'f · esquiva '+q.dodgeCD+'f\n':'';
+ const botInfo=q?'Bot: '+Math.round(Math.max(0,1000-q.health))+'% · stun '+q.stun+'f · esquiva '+q.dodgeCD+'f\n':'';
  const cd=(kind,dir)=>p?.moveLocks[(p.ground?'ground':'air')+':'+kind+':'+dir]||0;
  const cooldownInfo=p?'Recarga leve ('+(p.ground?'chão':'ar')+'): N '+cd('light','neutral')+'f · L '+cd('light','side')+'f · B '+cd('light','down')+'f\n':'';
  let value=attackInfo+botInfo+cooldownInfo;
@@ -311,7 +311,7 @@ function updateLab(){
 function placeLabFighters(){
  players=[makePlayer(0),makePlayer(1)];
  for(let i=0;i<2;i++){const p=players[i];p.fighterId=selectedFighters[i]??i;p.x=i?670:570;p.y=platforms[0].y-30;p.ground=true;p.platform=platforms[0];}
- players[1].health=100-lab.damage;lab.lastHit=null;particles=[];rings=[];floaters=[];hitStop=0;shake=0;
+ players[1].health=1000-lab.damage;lab.lastHit=null;particles=[];rings=[];floaters=[];hitStop=0;shake=0;
  buildHUD();updateHUD();updateLab();
 }
 function toggleLabFreeze(){
@@ -344,7 +344,7 @@ function drawLabBoxes(c){
 }
 
 function spawnX(i){return i===0?820:1580}
-function makePlayer(i){return {i,fighterId:i%palette.length,airTime:0,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:100,stocks:1,roundsWon:0,awakened:false,transformGlow:0,finisherDazed:false,ground:false,platform:null,jumps:2,airActions:3,recovery:false,recoveryUsed:false,gcWindow:0,chaseWindow:0,chaseDodge:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,animMode:'idle',animTime:0,combo:0,comboT:0,moveLocks:Object.create(null),attackBuffer:null,chain:null,lockedHits:0,holdDodgeArmed:false,lastHitSerial:0,lastDodgeAt:-999,botDodgeSerial:-1,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
+function makePlayer(i){return {i,fighterId:i%palette.length,airTime:0,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:1000,stocks:1,roundsWon:0,awakened:false,transformGlow:0,finisherDazed:false,ground:false,platform:null,jumps:2,airActions:3,recovery:false,recoveryUsed:false,gcWindow:0,chaseWindow:0,chaseDodge:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,animMode:'idle',animTime:0,combo:0,comboT:0,moveLocks:Object.create(null),attackBuffer:null,chain:null,lockedHits:0,holdDodgeArmed:false,lastHitSerial:0,lastDodgeAt:-999,botDodgeSerial:-1,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
 function fighterPalette(p){return palette[p.fighterId??p.i]||palette[p.i]||palette[0]}
 function team(p){return p.i}function enemies(p,q){return p!==q}function teamColor(p){return fighterPalette(p).accent}
 function damageColor(d){const stops=[[0,[255,255,255]],[50,[255,255,0]],[100,[255,153,0]],[150,[255,0,0]],[200,[191,0,0]],[250,[140,0,0]],[300,[74,0,0]]];d=Math.max(0,d);for(let i=1;i<stops.length;i++){if(d<=stops[i][0]){let [a,c]=stops[i-1],[b,e]=stops[i],t=clamp((d-a)/(b-a),0,1);return 'rgb('+c.map((n,j)=>Math.round(lerp(n,e[j],t))).join(',')+')'}}return 'rgb(74,0,0)'}
@@ -445,14 +445,14 @@ function paintPreview(c,id,portrait=false,time=0,index=0){
  }
  const z=portrait?.9:id===0?1.22:1.65;
  g.translate(w/2,portrait?h*.82:h-19-30*z);g.scale(z,z);
- drawFighter(g,{i:index,fighterId:id,x:0,y:0,facing:1,ground:true,vx:0,health:100,visualAnim:{mode:'idle',phase:0,time:time,air:0}},portrait);g.restore();
+ drawFighter(g,{i:index,fighterId:id,x:0,y:0,facing:1,ground:true,vx:0,health:1000,visualAnim:{mode:'idle',phase:0,time:time,air:0}},portrait);g.restore();
 }
 function paintMenuPreviews(){
  document.querySelectorAll('[data-preview]').forEach(c=>paintPreview(c,Number(c.dataset.preview),c.dataset.portrait==='1',Math.floor(performance.now()/16),Number(c.dataset.slot||0)));
  document.querySelectorAll('[data-mode-art]').forEach(c=>{
   const ids=c.dataset.modeArt.split(',').map(Number),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
   g.fillStyle='#173e50';g.fillRect(12,99,c.width-24,7);g.fillStyle='#6bdcc7';g.fillRect(12,98,c.width-24,2);
-  ids.forEach((id,i)=>{g.save();let z=id===0?(ids.length>2?.57:.73):(ids.length>2?.68:.92);g.translate(c.width*(i+1)/(ids.length+1),98-30*z);g.scale(z,z);drawFighter(g,{i,fighterId:id,x:0,y:0,facing:i%2?-1:1,ground:true,vx:0,health:100,visualAnim:{mode:'idle',phase:0,time:0,air:0}},false);g.restore()});
+  ids.forEach((id,i)=>{g.save();let z=id===0?(ids.length>2?.57:.73):(ids.length>2?.68:.92);g.translate(c.width*(i+1)/(ids.length+1),98-30*z);g.scale(z,z);drawFighter(g,{i,fighterId:id,x:0,y:0,facing:i%2?-1:1,ground:true,vx:0,health:1000,visualAnim:{mode:'idle',phase:0,time:0,air:0}},false);g.restore()});
  });
 }
 function decorateModes(){
@@ -650,9 +650,11 @@ function strike(p,q){
  const moves=isTrue?{...prev.moves}:{};moves[a.key]=(moves[a.key]||0)+1;
  const streak=isTrue?prev.trueHits+1:1,combo=linked?prev.hits+1:1;
  const punish=gameTime-q.lastDodgeAt<=38&&q.dodgeCD>0&&(!linked||gap>0);
- const dealtDamage=Math.max(1,Math.round(a.damage*0.6*(p.awakened?1.05:1)));
+ // Escala de vida 1000 e dano inspirado no SF6; combos perdem dano progressivamente.
+ const comboScale=combo===1?1:combo===2?(prev.kind==='light'?.9:1):Math.max(.1,1-(combo-2)*.1);
+ const dealtDamage=Math.max(1,Math.round(a.damage*6*comboScale*(p.awakened?1.05:1)));
   q.health-=dealtDamage;
- const accumulated=Math.max(0,100-q.health),power=(1+accumulated*a.growth)*(p.awakened?1.10:1);
+ const accumulated=Math.max(0,1000-q.health),power=(1+accumulated*a.growth)*(p.awakened?1.10:1);
  // A proteção não concede invulnerabilidade automática no N-ésimo golpe.
  // O tempo de stun diminui progressivamente enquanto o alvo não recupera ação,
  // Repetição aumenta a influência direcional e a dispersão.
@@ -676,7 +678,7 @@ function strike(p,q){
  q.jumps=Math.max(q.jumps,1);q.lastHitSerial++;
  q.chain={source:p.i,last:gameTime,hits:combo,trueHits:streak,freeFrames:0,dodgeFrames:0,moves,totalDamage:(linked?prev.totalDamage:0)+dealtDamage};
  p.combo=combo;p.comboT=75;
- if(matchPhase==='fight'&&roundNumber===roundsInMatch()&&!q.awakened&&q.health<=40&&q.health>0)triggerAwakening(q,p);
+ if(matchPhase==='fight'&&roundNumber===roundsInMatch()&&!q.awakened&&q.health<=400&&q.health>0)triggerAwakening(q,p);
  const tag=punish?'PUNIÇÃO DE ESQUIVA':isTrue?'TRUE COMBO ×'+streak:linked?'STRING ×'+combo:'';
  if(tag)floaters.push({x:q.x,y:q.y-78,text:tag,life:48,color:isTrue?'#86f4fa':fighterPalette(p).accent});
  if(mode==='training'&&p.i===0){
@@ -686,7 +688,7 @@ function strike(p,q){
  rings.push({x:q.x,y:q.y,r:9,life:15,color:fighterPalette(p).accent});hitStop=Math.max(hitStop,(p.fighterId??p.i)===0?(a.kind==='light'?1:3):(a.kind==='light'?3:6));shake=Math.max(shake,(p.fighterId??p.i)===0?(a.kind==='light'?2.5:7):(a.kind==='light'?5:10));audio('hit');if(q.health<=0)knockOut(q);updateHUD();
 }
 function knockOut(p){if(p.respawn||p.out)return;let color=fighterPalette(p).accent,x=clamp(p.x,35,W-35),y=clamp(p.y,70,H-35);burst(x,y,color,46,15);rings.push({x,y,r:30,life:28,color});shake=15;audio('ko');p.active=false;p.attack=null;p.attackBuffer=null;p.chain=null;p.health=0;p.vx=p.vy=0;p.stun=0;const opponent=players.find(q=>q!==p);if(mode==='training'){p.respawn=100;showToast('K.O.!',55);updateHUD();return}if(matchPhase!=='fight')return;const needed=roundFormat==='best1'?1:roundFormat==='best3'?2:3;roundWins[opponent.i]++;opponent.roundsWon=roundWins[opponent.i];p.out=true;showToast('ROUND '+roundNumber+' · '+fighterPalette(opponent).name,75);if(roundWins[opponent.i]>=needed){matchPhase='finisher';finishWinner=opponent;finishLoser=p;finishTimer=600;p.out=false;p.finisherDazed=true;p.vx=p.vy=0;p.x=clamp(p.x,50,W-50);p.y=540;opponent.out=false;opponent.finisherDazed=false;opponent.attack=null;opponent.vx=opponent.vy=0;showToast('FINALIZE O OPONENTE!',90)}else{matchPhase='roundEnd';finishTimer=100}updateHUD()}
-function respawn(p){p.x=spawnX(p.i);p.y=540;p.vx=p.vy=0;p.health=100-(mode==='training'&&p.i===1?lab.damage:0);p.jumps=2;p.airActions=3;p.recovery=true;p.recoveryUsed=false;p.gcWindow=0;p.chaseWindow=0;p.chaseDodge=false;p.stun=0;p.attack=null;p.cooldown=0;p.attackBuffer=null;p.moveLocks=Object.create(null);p.chain=null;p.lockedHits=0;p.holdDodgeArmed=false;p.lastDodgeAt=-999;p.botDodgeSerial=-1;p.dodge=0;p.dodgeCD=0;p.inv=120;p.ground=false;p.active=true;p.drop=0;p.trail=[];Object.assign(p,{dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0});updateHUD()}
+function respawn(p){p.x=spawnX(p.i);p.y=540;p.vx=p.vy=0;p.health=1000-(mode==='training'&&p.i===1?lab.damage:0);p.jumps=2;p.airActions=3;p.recovery=true;p.recoveryUsed=false;p.gcWindow=0;p.chaseWindow=0;p.chaseDodge=false;p.stun=0;p.attack=null;p.cooldown=0;p.attackBuffer=null;p.moveLocks=Object.create(null);p.chain=null;p.lockedHits=0;p.holdDodgeArmed=false;p.lastDodgeAt=-999;p.botDodgeSerial=-1;p.dodge=0;p.dodgeCD=0;p.inv=120;p.ground=false;p.active=true;p.drop=0;p.trail=[];Object.assign(p,{dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0});updateHUD()}
 function move(p,inp){
  if(matchPhase==='finisher'&&p.finisherDazed){p.vx=p.vy=0;return}if(matchPhase==='roundEnd'||matchPhase==='awakening'){p.vx*=.8;p.vy=0;return}
  if(p.respawn){p.respawn--;if(!p.respawn&&!p.out)respawn(p);return}if(p.out)return;
@@ -796,10 +798,10 @@ function resolveFighterCollision(){
 }
 function roundsInMatch(){return roundFormat==='best1'?1:roundFormat==='best3'?3:5}
 function triggerAwakening(p,opponent){if(p.awakened||matchPhase!=='fight')return;p.awakened=true;p.transformGlow=1;matchPhase='awakening';awakeningCutscene=105;p.y=540;p.ground=true;p.attack=null;p.attackBuffer=null;p.chain=null;p.stun=0;p.vx=0;p.vy=0;opponent.attack=null;opponent.attackBuffer=null;opponent.chain=null;opponent.stun=0;opponent.vx=0;opponent.x=clamp(opponent.x+(opponent.x>=p.x?1:-1)*105,34,W-34);opponent.flash=18;burst(p.x,p.y,fighterPalette(p).accent,55,16);rings.push({x:p.x,y:p.y,r:22,life:34,color:fighterPalette(p).accent});shake=18;audio('ko');showToast(fighterPalette(p).name+' · DESPERTAR!',100)}
-function startNextRound(){roundNumber++;matchPhase='fight';players.forEach(p=>{p.out=false;p.finisherDazed=false;p.health=100;p.x=spawnX(p.i);p.y=540;p.vx=p.vy=0;p.stun=0;p.attack=null;p.attackBuffer=null;p.chain=null;p.awakened=false;p.transformGlow=0;p.inv=75;p.ground=false;p.jumps=2;p.airActions=3;p.active=true});countdown=100;showToast('ROUND '+roundNumber,80);updateHUD()}
+function startNextRound(){roundNumber++;matchPhase='fight';players.forEach(p=>{p.out=false;p.finisherDazed=false;p.health=1000;p.x=spawnX(p.i);p.y=540;p.vx=p.vy=0;p.stun=0;p.attack=null;p.attackBuffer=null;p.chain=null;p.awakened=false;p.transformGlow=0;p.inv=75;p.ground=false;p.jumps=2;p.airActions=3;p.active=true});countdown=100;showToast('ROUND '+roundNumber,80);updateHUD()}
 function completeMatch(){matchPhase='complete';state='menu';winner=finishWinner;menuPage(fighterPalette(winner).name+' VENCEU!','Partida encerrada.',[['Revanche','',()=>reset(mode)],['Menu principal','',openMenu]])}
 function executeFinisher(){if(matchPhase!=='finisher'||!finishWinner||!finishLoser||Math.abs(finishWinner.x-finishLoser.x)>100)return;const a=finishWinner,b=finishLoser;matchPhase='complete';burst(b.x,b.y,fighterPalette(a).accent,90,19);rings.push({x:b.x,y:b.y,r:25,life:60,color:fighterPalette(a).accent});shake=24;audio('ko');showToast('FINALIZAÇÃO · '+fighterPalette(a).name,120);setTimeout(completeMatch,1600)}
-function drawFightHUD(c){if(state!=='playing'||mode==='training')return;c.save();const barW=Math.min(450,W*.35),barH=25,y=34,leftX=70,rightX=W-70-barW;const drawBar=(p,x,reverse)=>{const pal=fighterPalette(p);c.save();c.shadowColor='#000';c.shadowBlur=13;round(c,x,y,barW,barH,7,'#101521ef','#d9e5f5aa',2);c.shadowBlur=0;const fillW=barW*clamp(p.health/100,0,1);round(c,reverse?x+barW-fillW:x,y,fillW,barH,6,p.awakened?pal.accent:pal.body,null);c.fillStyle='#fff';c.font='900 15px system-ui';c.textAlign=reverse?'right':'left';c.fillText(fighterShortName(p),x+(reverse?barW-4:4),y-9);for(let n=0;n<roundsInMatch();n++)circle(c,x+(reverse?barW-8-n*19:8+n*19),y+barH+14,5,n<roundWins[p.i]?pal.accent:'#ffffff35',null);c.restore()};drawBar(players[0],leftX,false);drawBar(players[1],rightX,true);c.textAlign='center';c.fillStyle='#fff';c.font='1000 20px system-ui';c.fillText('ROUND '+roundNumber,W/2,53);c.restore()}
+function drawFightHUD(c){if(state!=='playing'||mode==='training')return;c.save();const barW=Math.min(450,W*.35),barH=25,y=34,leftX=70,rightX=W-70-barW;const drawBar=(p,x,reverse)=>{const pal=fighterPalette(p);c.save();c.shadowColor='#000';c.shadowBlur=13;round(c,x,y,barW,barH,7,'#101521ef','#d9e5f5aa',2);c.shadowBlur=0;const fillW=barW*clamp(p.health/1000,0,1);round(c,reverse?x+barW-fillW:x,y,fillW,barH,6,p.awakened?pal.accent:pal.body,null);c.fillStyle='#fff';c.font='900 15px system-ui';c.textAlign=reverse?'right':'left';c.fillText(fighterShortName(p),x+(reverse?barW-4:4),y-9);for(let n=0;n<roundsInMatch();n++)circle(c,x+(reverse?barW-8-n*19:8+n*19),y+barH+14,5,n<roundWins[p.i]?pal.accent:'#ffffff35',null);c.restore()};drawBar(players[0],leftX,false);drawBar(players[1],rightX,true);c.textAlign='center';c.fillStyle='#fff';c.font='1000 20px system-ui';c.fillText('ROUND '+roundNumber,W/2,53);c.restore()}
 function drawFinisherPrompt(c){if(!finishWinner||!finishLoser)return;const at=worldToScreen(finishLoser.x,finishLoser.y-95);c.save();c.textAlign='center';c.font='900 17px system-ui';c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=8;c.fillText('✦  ✦  ✦',at.x,at.y-48);c.fillText('FINALIZAÇÃO · '+Math.ceil(finishTimer/60)+'s',at.x,at.y-26);const near=Math.abs(finishWinner.x-finishLoser.x)<=100;c.font='800 13px system-ui';c.fillText(near?'CLIQUE PARA FINALIZAR':'APROXIME-SE',at.x,at.y);c.restore()}
 function drawAwakeningOverlay(c){c.save();c.fillStyle='rgba(3,7,18,.72)';c.fillRect(0,0,W,H);c.textAlign='center';c.shadowColor='#fff';c.shadowBlur=28;c.fillStyle='#fff';c.font='1000 54px system-ui';c.fillText('DESPERTAR',W/2,H*.43);c.font='900 22px system-ui';c.fillText('PODER LIBERADO',W/2,H*.51);c.restore()}
 function physics(){if(state!=='playing')return;if(matchPhase==='finisher'){if(finishTimer>0)finishTimer--;if(finishTimer===0)completeMatch();return}if(matchPhase==='roundEnd'){if(finishTimer>0)finishTimer--;if(finishTimer===0)startNextRound();return}if(matchPhase==='awakening'){if(awakeningCutscene>0)awakeningCutscene--;if(awakeningCutscene===0)matchPhase='fight';return}if(mode==='training'){lab.ticks++;if(hitStop)updateLab();}if(toastTime>0&&--toastTime===0)$('toast').classList.remove('show');if(countdown){countdown--;if(countdown===105)showToast('3',55);if(countdown===70)showToast('2',35);if(countdown===35)showToast('1',35);if(countdown===0)showToast('LUTA!',45);return}
@@ -832,7 +834,7 @@ function drawFighter(c,p,portrait=false){
  const usesMatheus=fighterId===0&&drawMatheus(c,p,portrait);
  const usesDeniBoy=fighterId===4&&drawDeniBoy(c,p,portrait);
  if(!usesMatheus&&!usesDeniBoy){
-  let outline='#10182b', main=p.flash?damageColor(100-p.health):pal.body;
+  let outline='#10182b', main=p.flash?damageColor(1000-p.health):pal.body;
   line(c,-10,12,-14-limb,23,pal.dark,11);line(c,10,12,12+limb,23,pal.dark,11);round(c,-22-limb,20,20,10,4,main,outline,3);round(c,4+limb,20,22,10,4,main,outline,3);
   if((p.fighterId??p.i)%2===0){path(c,[[-22,-18],[-9,-23],[16,-19],[24,-6],[17,17],[-17,17],[-24,-4]],main,outline,3);path(c,[[-14,-17],[6,-17],[15,5],[1,13],[-12,2]],pal.dark);path(c,[[4,-16],[-5,-2],[3,-2],[-2,12],[13,-5],[5,-5]],pal.accent);
    line(c,-17,-7,-27,6,pal.dark,10);circle(c,-28,9,8,pal.accent,outline,3);
