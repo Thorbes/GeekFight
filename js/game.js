@@ -499,7 +499,7 @@ function characterSelectPage(){
  const stages=document.createElement('div');stages.className='fighter-platforms';stages.style.setProperty('--count',count);for(let i=0;i<count;i++)stages.append(fighterStage(i,selectedMode));wrap.append(stages);
  const actions=document.createElement('div');actions.className='select-actions';const back=document.createElement('button');back.type='button';back.textContent='← Voltar';back.onclick=selectionBack;const start=document.createElement('button');start.type='button';start.className='confirm';start.textContent='INICIAR PARTIDA →';start.onclick=startSelectedMatch;actions.append(back,start);wrap.append(actions);$('modeButtons').append(wrap);paintMenuPreviews();
 }
-const matchTips=['Combine W, S ou uma direção lateral com os ataques para variar seus golpes.','Use Espaço para pular e Shift para esquivar ou dar dash.','Quanto maior o dano recebido, mais longe você é lançado.','Ataques fortes podem punir, mas deixam aberturas para o adversário.'];
+const matchTips=['Combine W, S ou uma direção lateral com os ataques para variar seus golpes.','Use Espaço para pular e Shift para esquivar ou dar dash.','Cada lutador tem alcance, velocidade e recuperação próprios.','Ataques fortes causam mais dano, mas deixam aberturas para o adversário.'];
 function startSelectedMatch(){
  if(matchLoading)return;matchLoading=true;menuBackAction=null;keys.clear();pressed.clear();
  const m=selectedMode,count=matchCount(m),load=$('loading');load.classList.add('match-loading');load.innerHTML='<div class="match-heading"><small>PREPARANDO A PARTIDA</small><strong>'+matchNames[m]+' · ESTAÇÃO NIMBUS</strong></div><div class="match-lineup"></div><div class="loading-track"><i></i></div><p class="match-tip">'+matchTips[Math.floor(Math.random()*matchTips.length)]+'</p>';
@@ -559,24 +559,33 @@ const fighterKits={
   }
  }
 };
-// Os outros lutadores ainda são protótipos. Preserva suas diferenças anteriores
-// em perfis separados, que poderão receber golpes próprios sem mudar Matheus.
-function prototypeKit(style){
+// Kits próprios para cada lutador. A estrutura dos comandos é compartilhada,
+// mas dano, velocidade, alcance, recuperação e força dos golpes são individuais.
+function fighterKit(style){
  const ground={light:{neutral:[6,5,5,11,67,70,4,-7],side:[8,6,6,13,99,43,7,-3],down:[8,7,6,14,83,35,4.8,-4]},heavy:{neutral:[14,15,7,21,82,110,6,-12],side:[14,16,7,23,122,59,10,-5],down:[14,18,9,25,116,45,8,-7]}};
  const air={light:{neutral:[7,4,5,12,74,54,3,-8],side:[7,5,5,12,86,42,6,-3],down:[8,6,5,13,80,48,3,4]},heavy:{recovery:[13,10,6,19,90,72,5,-12],groundPound:[13,12,7,22,96,56,5,8]}};
  const kit={ground:{light:{},heavy:{}},air:{light:{},heavy:{}}};
  for(const [zone,table] of Object.entries({ground,air}))for(const [kind,moves] of Object.entries(table))for(const [dir,vals] of Object.entries(moves)){
   let [d,st,act,end,r,h,x,y]=vals;
-  st+=kind==='heavy'?style.heavyStartup:0;end+=style.end;r+=kind==='light'?style.lightReach:style.heavyReach;x+=style.kx;y+=style.ky;
   const heavy=kind==='heavy';
-  kit[zone][kind][dir]=combatMove(d,st,act,Math.max(4,end-5),end+3,r,h,x,y,heavy?24:18,heavy?14:10,heavy?20:15);
+  d=Math.max(1,Math.round(d*style.damage));
+  st+=heavy?style.heavyStartup:style.lightStartup;
+  if(zone==='air')st+=style.airStartup;
+  end+=style.recovery+(heavy?style.heavyRecovery:0);
+  r+=heavy?style.heavyReach:style.lightReach;
+  x*=style.force;y+=style.vertical;
+  kit[zone][kind][dir]=combatMove(d,st,act,Math.max(4,end-5),end+3,r,h,x,y,Math.round((heavy?24:18)*style.stun),heavy?14:10,heavy?20:15);
  }
  return kit;
 }
-fighterKits['TREM-BALA']=prototypeKit({heavyStartup:3,end:2,lightReach:-7,heavyReach:10,kx:1,ky:-.5});
-fighterKits['FAÍSCA II']=prototypeKit({heavyStartup:0,end:-2,lightReach:8,heavyReach:8,kx:0,ky:0});
-fighterKits['TREM-BALA II']=prototypeKit({heavyStartup:3,end:2,lightReach:-7,heavyReach:10,kx:1,ky:-.5});
-fighterKits['DENIBOY']=prototypeKit({heavyStartup:2,end:0,lightReach:0,heavyReach:4,kx:0,ky:-.2});
+// Trem-Bala: rushdown, golpes rápidos e aproximação constante.
+fighterKits['TREM-BALA']=fighterKit({damage:.94,lightStartup:-1,heavyStartup:1,airStartup:0,recovery:-2,heavyRecovery:1,lightReach:-4,heavyReach:-8,force:.94,vertical:-.4,stun:.96});
+// Faísca II: controle de espaço, maior alcance e golpes um pouco mais técnicos.
+fighterKits['FAÍSCA II']=fighterKit({damage:.96,lightStartup:1,heavyStartup:0,airStartup:1,recovery:0,heavyRecovery:0,lightReach:13,heavyReach:16,force:.92,vertical:-1.2,stun:1.02});
+// Trem-Bala II: brigador pesado, mais dano e impacto, mas deixa aberturas maiores.
+fighterKits['TREM-BALA II']=fighterKit({damage:1.08,lightStartup:1,heavyStartup:3,airStartup:1,recovery:2,heavyRecovery:2,lightReach:-9,heavyReach:-5,force:1.12,vertical:.5,stun:1.08});
+// DeniBoy: lutador de curta distância, pressão consistente e golpes compactos.
+fighterKits['DENIBOY']=fighterKit({damage:1.02,lightStartup:0,heavyStartup:2,airStartup:0,recovery:-1,heavyRecovery:1,lightReach:-12,heavyReach:-10,force:1.06,vertical:.3,stun:1.04});
 function attackData(p,kind,inp,forceGround=false){
  const air=!p.ground&&!forceGround;
  const inputDir=inp.down?'down':inp.up?'neutral':inp.x?'side':'neutral';
