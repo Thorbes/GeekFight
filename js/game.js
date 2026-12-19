@@ -5,7 +5,7 @@ let roundFormat='best3',roundNumber=1,roundWins=[0,0],matchPhase='fight',finishT
 const platforms=[{x:0,y:570,w:1280,h:40,main:true},{x:205,y:405,w:210,h:16},{x:865,y:405,w:210,h:16},{x:525,y:315,w:230,h:16}];
 const movement={run:8.5,air:7.8,groundAccel:1.75,airAccel:.86,groundBrake:.68,airBrake:.975,gravity:.61,fastGravity:1.55,fall:17.5,fastFall:26,jump:-14.8,airJump:-13.5,dashSpeed:17.2,backdashSpeed:13.2,dashFrames:10,dashJump:-10.7,dashJumpSpeed:14.8,dashJumpWindow:11,dashCooldown:19,groundDodge:15,airDodge:13,spotAir:17,groundDodgeCD:57,airDodgeCD:124,wallSlide:2.1,wallJump:-14.1,wallPush:9.4,wallGripLimit:100,wallJumpLimit:3};
 const wallEdges=[]; // Arena de luta: sem paredes de borda ou risco de queda no void.
-const palette=[{body:'#246e86',accent:'#67ffdc',light:'#e3fff3',dark:'#102c4b',name:'MATHEUS'},{body:'#9e4933',accent:'#ff9c50',light:'#ffe1a6',dark:'#451d39',name:'TREM-BALA'},{body:'#674da4',accent:'#c7a5ff',light:'#f1e7ff',dark:'#2e2154',name:'FAÍSCA II'},{body:'#659341',accent:'#c6ff74',light:'#efffd6',dark:'#34472c',name:'TREM-BALA II'}];
+const palette=[{body:'#246e86',accent:'#67ffdc',light:'#e3fff3',dark:'#102c4b',name:'MATHEUS'},{body:'#9e4933',accent:'#ff9c50',light:'#ffe1a6',dark:'#451d39',name:'TREM-BALA'},{body:'#674da4',accent:'#c7a5ff',light:'#f1e7ff',dark:'#2e2154',name:'FAÍSCA II'},{body:'#659341',accent:'#c6ff74',light:'#efffd6',dark:'#34472c',name:'TREM-BALA II'},{body:'#526078',accent:'#b8d7ff',light:'#f0f5ff',dark:'#20283b',name:'DENIBOY'}];
 
 /* Matheus — apresentação visual V0.10. Não altera colisões nem física. */
 // V0.18 — duas espadas pintadas diretamente em cada pose do Matheus.
@@ -403,7 +403,14 @@ const matchCount=()=>2;
 let selectionBack=playMenu,matchLoading=false;
 const playerName=(i,m)=>i===0?'P1 · VOCÊ':m==='local'?'P2 · LOCAL':m==='training'?'P2 · ALVO':'P'+(i+1)+' · CPU';
 const stageColor=(id)=>palette[id].accent;
-const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':'Manoplas · protótipo';
+const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':id===4?'Punhos · Ferrão':'Manoplas · protótipo';
+const deniBoyArt=new Image();deniBoyArt.decoding='async';deniBoyArt.src='lutadores/DeniBoy/ea06f7e4-60cb-4fd4-b07f-d2412a6401da.webp';
+function drawDeniBoy(c,p,portrait=false){
+ if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
+ const h=portrait?66:104,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
+ const bob=portrait?0:(p.ground&&Math.abs(p.vx||0)>1?Math.sin(p.run||0)*1.5:Math.sin(frame*.06+p.i)*1.1);
+ c.save();c.globalAlpha=p.flash&&frame%4<2?.72:1;c.drawImage(deniBoyArt,-w/2,-(portrait?67:78)+bob,w,h);c.restore();return true;
+}
 function previewCanvas(id,portrait=false){const c=document.createElement('canvas');c.width=portrait?88:240;c.height=portrait?80:190;c.dataset.preview=id;c.dataset.portrait=portrait?'1':'0';return c}
 function paintPreview(c,id,portrait=false,time=0,index=0){
  const g=c.getContext('2d'),w=c.width,h=c.height;
@@ -543,6 +550,7 @@ function prototypeKit(style){
 fighterKits['TREM-BALA']=prototypeKit({heavyStartup:3,end:2,lightReach:-7,heavyReach:10,kx:1,ky:-.5});
 fighterKits['FAÍSCA II']=prototypeKit({heavyStartup:0,end:-2,lightReach:8,heavyReach:8,kx:0,ky:0});
 fighterKits['TREM-BALA II']=prototypeKit({heavyStartup:3,end:2,lightReach:-7,heavyReach:10,kx:1,ky:-.5});
+fighterKits['DENIBOY']=prototypeKit({heavyStartup:2,end:0,lightReach:0,heavyReach:4,kx:0,ky:-.2});
 function attackData(p,kind,inp,forceGround=false){
  const air=!p.ground&&!forceGround;
  const inputDir=inp.down?'down':inp.up?'neutral':inp.x?'side':'neutral';
@@ -795,8 +803,10 @@ function drawMatheusSlash(c,a){
 function drawFighter(c,p,portrait=false){
  const pal=fighterPalette(p),phase=p.run||0,matheusReady=(p.fighterId??p.i)===0&&matheusSheets.idle.ready;let speed=Math.abs(p.vx||0),walk=p.ground&&speed>1,bob=portrait||matheusReady?0:walk?Math.sin(phase)*1.8:Math.sin(frame*.06+p.i)*1.3,limb=walk?Math.sin(phase)*9:0,a=p.attack,active=a&&a.t>=a.start&&a.t<a.start+a.active,wind=a&&a.t<a.start;
  c.save();c.translate(p.x,p.y+bob);c.scale(p.facing||1,1);if(p.stun)c.rotate(clamp((p.vx||0)*.016,-.5,.5));if(p.dodge)c.rotate(Math.sin((12-p.dodge)/12*Math.PI)*.45);
- const usesMatheus=(p.fighterId??p.i)===0&&drawMatheus(c,p,portrait);
- if(!usesMatheus){
+ const fighterId=p.fighterId??p.i;
+ const usesMatheus=fighterId===0&&drawMatheus(c,p,portrait);
+ const usesDeniBoy=fighterId===4&&drawDeniBoy(c,p,portrait);
+ if(!usesMatheus&&!usesDeniBoy){
   let outline='#10182b', main=p.flash?damageColor(100-p.health):pal.body;
   line(c,-10,12,-14-limb,23,pal.dark,11);line(c,10,12,12+limb,23,pal.dark,11);round(c,-22-limb,20,20,10,4,main,outline,3);round(c,4+limb,20,22,10,4,main,outline,3);
   if((p.fighterId??p.i)%2===0){path(c,[[-22,-18],[-9,-23],[16,-19],[24,-6],[17,17],[-17,17],[-24,-4]],main,outline,3);path(c,[[-14,-17],[6,-17],[15,5],[1,13],[-12,2]],pal.dark);path(c,[[4,-16],[-5,-2],[3,-2],[-2,12],[13,-5],[5,-5]],pal.accent);
