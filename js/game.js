@@ -404,7 +404,10 @@ let selectionBack=playMenu,matchLoading=false;
 const playerName=(i,m)=>i===0?'P1 · VOCÊ':m==='local'?'P2 · LOCAL':m==='training'?'P2 · ALVO':'P'+(i+1)+' · CPU';
 const stageColor=(id)=>palette[id].accent;
 const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':id===4?'Punhos · Ferrão':'Manoplas · protótipo';
-const deniBoyArt=new Image();deniBoyArt.decoding='async';deniBoyArt.onload=()=>{if(typeof paintMenuPreviews==='function')paintMenuPreviews();if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();};deniBoyArt.src='lutadores/DeniBoy/ea06f7e4-60cb-4fd4-b07f-d2412a6401da.webp';
+const deniBoyArt=new Image();deniBoyArt.decoding='async';deniBoyArt.onload=()=>{if(typeof paintMenuPreviews==='function')paintMenuPreviews();if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();if(typeof refreshDeniBoyPortraits==='function')refreshDeniBoyPortraits();};deniBoyArt.src='lutadores/DeniBoy/ea06f7e4-60cb-4fd4-b07f-d2412a6401da.webp';
+function refreshDeniBoyPortraits(){
+ for(const p of players){if((p.fighterId??p.i)!==4)continue;const pc=$('portrait'+p.i);if(!pc)continue;const c=pc.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pc.width,pc.height);c.save();c.translate(36,55);c.scale(1.12,1.12);drawFighter(c,{...p,x:0,y:0,facing:1},true);c.restore();}
+}
 function drawDeniBoy(c,p,portrait=false){
  if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
  const h=portrait?66:104,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
