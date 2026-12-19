@@ -488,7 +488,8 @@ function drawLabBoxes(c){
 
 function spawnX(i){return mode==='teams'||mode==='ffa'?[365,915,505,775][i]:[445,835][i]}
 function makePlayer(i){return {i,fighterId:i%palette.length,airTime:0,x:spawnX(i),y:425,vx:0,vy:0,facing:i%2===0?1:-1,health:100,stocks:3,ground:false,platform:null,jumps:2,airActions:3,recovery:false,recoveryUsed:false,gcWindow:0,chaseWindow:0,chaseDodge:false,drop:0,stun:0,attack:null,cooldown:0,dodge:0,dodgeCD:0,inv:0,respawn:0,out:false,flash:0,run:0,animMode:'idle',animTime:0,combo:0,comboT:0,moveLocks:Object.create(null),attackBuffer:null,chain:null,lockedHits:0,holdDodgeArmed:false,lastHitSerial:0,lastDodgeAt:-999,botDodgeSerial:-1,aiWait:0,aiAttack:0,trail:[],active:true,buffer:0,dash:0,dashCD:0,dashWindow:0,dashDir:0,dashJump:0,sprint:false,wall:0,wallGrip:0,wallUsed:0,wallLock:0,wallContact:0,fastFall:false,jumpBuffer:0,dodgeBuffer:0,downFrames:0}}
-function fighterPalette(p){return palette[p.fighterId??p.i]||palette[p.i]||palette[0]}\nfunction team(p){return mode==='teams'?p.i%2:p.i}function enemies(p,q){return p!==q&&team(p)!==team(q)}function teamColor(p){return mode==='teams'?(team(p)===0?'#67e4ff':'#ff9474'):fighterPalette(p).accent}
+function fighterPalette(p){return palette[p.fighterId??p.i]||palette[p.i]||palette[0]}
+function team(p){return mode==='teams'?p.i%2:p.i}function enemies(p,q){return p!==q&&team(p)!==team(q)}function teamColor(p){return mode==='teams'?(team(p)===0?'#67e4ff':'#ff9474'):fighterPalette(p).accent}
 function damageColor(d){const stops=[[0,[255,255,255]],[50,[255,255,0]],[100,[255,153,0]],[150,[255,0,0]],[200,[191,0,0]],[250,[140,0,0]],[300,[74,0,0]]];d=Math.max(0,d);for(let i=1;i<stops.length;i++){if(d<=stops[i][0]){let [a,c]=stops[i-1],[b,e]=stops[i],t=clamp((d-a)/(b-a),0,1);return 'rgb('+c.map((n,j)=>Math.round(lerp(n,e[j],t))).join(',')+')'}}return 'rgb(74,0,0)'}
 function fighterShortName(p){return String(fighterPalette(p)?.name||'???').replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,3).toUpperCase()}
 function refreshMatheusPortrait(){
@@ -530,7 +531,8 @@ function menuPage(title,sub,items,hint='',screen='sub'){
  $('pause').textContent='Pausar';keys.clear();pressed.clear();
 }
 const backItem=()=>['Voltar','',openMenu,{icon:'←',back:true}];
-let selectedMode='cpu',selectedFighters=[0,1,2,3],selectingPlayer=0;\nfunction openMenu(){menuPage('Escolha seu modo','',[
+let selectedMode='cpu',selectedFighters=[0,1,2,3],selectingPlayer=0;
+function openMenu(){menuPage('Escolha seu modo','',[
  ['Jogar','1v1 · 2v2 · Todos contra todos',playMenu,{featured:true,icon:'VS'}],
  ['Treino','Arena de prática',trainingMenu,{icon:'◎'}],
  ['Online','Em desenvolvimento',onlineMenu,{icon:'↗',pending:true}],
@@ -620,7 +622,8 @@ function startSelectedMatch(){
  $('overlay').hidden=true;const load=$('loading');load.innerHTML='<div class="loading-logo">GEEK<span>FIGHT</span></div><div class="loading-matchup"><span>'+palette[selectedFighters[0]].name+'</span><b>VS</b><span>'+palette[selectedFighters[1]].name+'</span></div><div class="loading-track"><i></i></div><span>PREPARANDO A ARENA...</span>';load.hidden=false;
  setTimeout(()=>{load.hidden=true;reset(selectedMode)},1450);
 }
-\nfunction pause(){if(state==='playing'){state='paused';$('pause').textContent='Continuar';showToast('PAUSADO',999999);keys.clear();pressed.clear()}else if(state==='paused'){state='playing';$('pause').textContent='Pausar';toastTime=0;$('toast').classList.remove('show');canvas.focus()}}
+
+function pause(){if(state==='playing'){state='paused';$('pause').textContent='Continuar';showToast('PAUSADO',999999);keys.clear();pressed.clear()}else if(state==='paused'){state='playing';$('pause').textContent='Pausar';toastTime=0;$('toast').classList.remove('show');canvas.focus()}}
 function audio(type){if(muted)return;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();let o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;let f=type==='hit'?125:type==='ko'?440:type==='jump'?320:180;o.type=type==='hit'?'triangle':type==='ko'?'sawtooth':'sine';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(type==='ko'?80:f*(type==='jump'?1.8:.5),t+.14);g.gain.setValueAtTime(.045,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.2)}catch(e){}}
 function burst(x,y,color,n=12,vel=5){for(let i=0;i<n;i++){let a=rand(0,Math.PI*2),s=rand(1,vel);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(12,34),max:34,size:rand(2,5),color})}}
 function input(p){if(p.i!==0&&!(p.i===1&&mode==='local'))return bot(p);let k=bindings[p.i];return {x:Number(keys.has(k[1]))-Number(keys.has(k[0])),up:keys.has(k[2]),down:keys.has(k[3]),jump:pressed.has(k[7]),light:pressed.has(k[4]),heavy:pressed.has(k[5]),dodge:pressed.has(k[6]),dodgeHeld:keys.has(k[6])}}
