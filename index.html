@@ -67,8 +67,14 @@ for(const sheet of Object.values(matheusSheets)){
    const t=tmp.getContext('2d',{willReadFrequently:true});t.drawImage(sheet.image,x0,0,w,sheet.image.height,0,0,w,sheet.image.height);
    const pixels=t.getImageData(0,0,w,sheet.image.height).data;
    let minX=w,minY=sheet.image.height,maxX=-1,maxY=-1;
-   for(let y=0;y<sheet.image.height;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>12){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
-   sheet.frames.push({sx:x0+(maxX>=minX?minX:0),sy:maxY>=minY?minY:0,sw:maxX>=minX?maxX-minX+1:w,sh:maxY>=minY?maxY-minY+1:sheet.image.height});
+   // Detect only visible character pixels, ignoring faint transparent edge noise.
+   for(let y=0;y<sheet.image.height;y++)for(let x=0;x<w;x++)if(pixels[(y*w+x)*4+3]>32){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y}
+   const pad=3;
+   if(maxX>=minX){
+    minX=Math.max(0,minX-pad);maxX=Math.min(w-1,maxX+pad);
+    minY=Math.max(0,minY-pad);maxY=Math.min(sheet.image.height-1,maxY+pad);
+    sheet.frames.push({sx:x0+minX,sy:minY,sw:maxX-minX+1,sh:maxY-minY+1});
+   }else sheet.frames.push({sx:x0,sy:0,sw:w,sh:sheet.image.height});
   }
   sheet.ready=true;
   if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();
@@ -79,12 +85,12 @@ function drawMatheus(c,p,portrait=false){
  const moving=p.ground&&Math.abs(p.vx||0)>1.1;
  const fast=moving&&Math.abs(p.vx||0)>5.1;
  let sheet,index;
- if(!p.ground){sheet=matheusSheets.jump;index=Math.min(3,Math.floor((p.airTime||0)/5))}
- else if(moving&&fast){sheet=matheusSheets.run;index=Math.floor((p.run||0)*1.15)%8}
- else if(moving){sheet=matheusSheets.walk;index=Math.floor((p.run||0)*1.1)%8}
+ if(!p.ground){sheet=matheusSheets.jump;const rising=(p.vy||0)<-2.5;const falling=(p.vy||0)>2.5;index=rising?Math.min(2,Math.floor((p.airTime||0)/4)):falling?3:2}
+ else if(moving&&fast){sheet=matheusSheets.run;index=Math.floor((p.run||0)*.48)%6}
+ else if(moving){sheet=matheusSheets.walk;index=Math.floor((p.run||0)*.58)%8}
  else{sheet=matheusSheets.idle;index=Math.floor(frame/12)%6}
  if(!sheet.ready||!sheet.frames[index])return false;
- const b=sheet.frames[index],height=portrait?64:112,width=height*b.sw/b.sh;
+ const b=sheet.frames[index],height=portrait?64:118,width=height*b.sw/b.sh;
  c.save();c.translate(0,portrait?0:30);
  c.drawImage(sheet.image,b.sx,b.sy,b.sw,b.sh,-width/2,-height,width,height);
  c.restore();
