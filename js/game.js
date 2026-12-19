@@ -569,7 +569,7 @@ function prototypeKit(style){
   let [d,st,act,end,r,h,x,y]=vals;
   st+=kind==='heavy'?style.heavyStartup:0;end+=style.end;r+=kind==='light'?style.lightReach:style.heavyReach;x+=style.kx;y+=style.ky;
   const heavy=kind==='heavy';
-  kit[zone][kind][dir]=combatMove(d,st,act,Math.max(4,end-5),end+3,r,h,x,y,heavy?24:18,.015,heavy?14:10,heavy?20:15);
+  kit[zone][kind][dir]=combatMove(d,st,act,Math.max(4,end-5),end+3,r,h,x,y,heavy?24:18,heavy?14:10,heavy?20:15);
  }
  return kit;
 }
