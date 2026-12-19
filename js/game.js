@@ -252,12 +252,35 @@ background();
 function scenery(c){const dx=clamp((640-camera.x)*.065,-36,36),dy=clamp((390-camera.y)*.045,-20,20);c.drawImage(bg,-40+dx,-24+dy,W+80,H+48); // moving hover traffic
  for(let i=0;i<5;i++){let x=((frame*(.35+i*.12)+i*317)%1500)-110,y=374+i*46;line(c,x-50,y,x,y,'#b3f9ff40',2);round(c,x,y-3,32,5,2,'#a6dae289');}
 }
-function stage(c){platforms.forEach(p=>{let {x,y,w,main}=p,h=main?48:20;const grad=c.createLinearGradient(0,y,0,y+h+40);grad.addColorStop(0,'#485973');grad.addColorStop(.4,'#273b59');grad.addColorStop(1,'#111a31');
- if(main){path(c,[[x+20,y+35],[x+75,y+85],[x+160,y+112],[x+w-160,y+112],[x+w-75,y+85],[x+w-20,y+35]],'#15243e','#4e6681',3);path(c,[[x+150,y+60],[x+202,y+99],[x+w-205,y+99],[x+w-150,y+60]],'#263c59','#647b91',2);for(let j=0;j<4;j++){let xx=x+120+j*(w-240)/3;const glow=c.createLinearGradient(0,y+65,0,y+150);glow.addColorStop(0,'#57e0ff55');glow.addColorStop(1,'#57e0ff00');path(c,[[xx-22,y+66],[xx+22,y+66],[xx+45,y+155],[xx-45,y+155]],glow);round(c,xx-20,y+61,40,12,4,'#91f5ff','#2ebed8',2)}}
- path(c,[[x,y],[x+w,y],[x+w+6,y+10],[x+w-19,y+h],[x+19,y+h],[x-6,y+10]],grad,'#0c182e',4);line(c,x+2,y,x+w-2,y,'#e0e6d7',5);line(c,x+7,y+6,x+w-7,y+6,'#7b8e9b',3);
- for(let xx=x+16;xx<x+w-15;xx+=44){line(c,xx,y+12,xx+13,y+12,'#52647e',2);if(main){path(c,[[xx,y+19],[xx+12,y+19],[xx+4,y+33],[xx-8,y+33]],'#bcc491');}}
- round(c,x+13,y+h-7,Math.min(67,w/4),4,2,'#5debe4');round(c,x+w-Math.min(67,w/4)-13,y+h-7,Math.min(67,w/4),4,2,'#5debe4');
- if(main){for(let side of [-1,1]){let ex=side===-1?x:x+w;path(c,[[ex-5,y+13],[ex+5,y+13],[ex+5,y+86],[ex-5,y+86]],'#263c59','#4e6681',2);line(c,ex,y+20,ex,y+78,'#63c7d1',3)}round(c,x+w/2-60,y+22,120,18,3,'#0e2239','#495e72',1);c.fillStyle='#c5e1e5';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('NIMBUS  //  07',x+w/2,y+35)}
+function stage(c){
+ platforms.forEach(p=>{
+  const {x,y,w,main}=p;
+  const h=main?H-y+80:20;
+  const grad=c.createLinearGradient(0,y,0,y+h);
+  grad.addColorStop(0,'#485973');grad.addColorStop(.22,'#273b59');grad.addColorStop(1,'#111a31');
+  if(main){
+   // Chão contínuo: a face sólida preenche até o rodapé da arena,
+   // sem silhueta oca, fendas laterais ou aparência de plataforma suspensa.
+   c.fillStyle=grad;c.fillRect(0,y,W,H-y+80);
+   c.fillStyle='#52677f';c.fillRect(0,y,W,7);
+   line(c,0,y+8,W,y+8,'#7b8e9b',3);
+   for(let xx=22;xx<W;xx+=44){
+    line(c,xx,y+17,xx+13,y+17,'#52647e',2);
+    path(c,[[xx,y+24],[xx+12,y+24],[xx+4,y+38],[xx-8,y+38]],'#bcc491');
+   }
+   for(let xx=0;xx<W;xx+=160){
+    line(c,xx,y+48,xx+90,y+48,'#5debe433',2);
+    line(c,xx+24,y+70,xx+125,y+70,'#8ea4bd20',2);
+   }
+   round(c,W/2-60,y+20,120,18,3,'#0e2239','#495e72',1);
+   c.fillStyle='#c5e1e5';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('NIMBUS  //  07',W/2,y+33);
+  }else{
+   path(c,[[x,y],[x+w,y],[x+w+6,y+10],[x+w-19,y+h],[x+19,y+h],[x-6,y+10]],grad,'#0c182e',4);
+   line(c,x+2,y,x+w-2,y,'#e0e6d7',5);line(c,x+7,y+6,x+w-7,y+6,'#7b8e9b',3);
+   for(let xx=x+16;xx<x+w-15;xx+=44)line(c,xx,y+12,xx+13,y+12,'#52647e',2);
+   round(c,x+13,y+h-7,Math.min(67,w/4),4,2,'#5debe4');
+   round(c,x+w-Math.min(67,w/4)-13,y+h-7,Math.min(67,w/4),4,2,'#5debe4');
+  }
  });
 }
 // Ferramentas de laboratório: estado separado da partida normal.
@@ -410,9 +433,11 @@ function refreshDeniBoyPortraits(){
 }
 function drawDeniBoy(c,p,portrait=false){
  if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
- const h=portrait?66:104,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
- const bob=portrait?0:(p.ground&&Math.abs(p.vx||0)>1?Math.sin(p.run||0)*1.5:Math.sin(frame*.06+p.i)*1.1);
- c.save();c.globalAlpha=p.flash&&frame%4<2?.72:1;c.drawImage(deniBoyArt,-w/2,-(portrait?67:78)+bob,w,h);c.restore();return true;
+ // A arte original é uma ilustração de corpo inteiro; limitar a altura
+ // ao mesmo espaço visual dos demais lutadores evita que pareça gigante.
+ const h=portrait?54:68,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
+ const bob=portrait?0:(p.ground&&Math.abs(p.vx||0)>1?Math.sin(p.run||0)*1.2:Math.sin(frame*.06+p.i)*.8);
+ c.save();c.globalAlpha=p.flash&&frame%4<2?.72:1;c.drawImage(deniBoyArt,-w/2,-(portrait?55:42)+bob,w,h);c.restore();return true;
 }
 function previewCanvas(id,portrait=false){const c=document.createElement('canvas');c.width=portrait?88:240;c.height=portrait?80:190;c.dataset.preview=id;c.dataset.portrait=portrait?'1':'0';return c}
 function paintPreview(c,id,portrait=false,time=0,index=0){
@@ -630,7 +655,7 @@ function strike(p,q){
  const moves=isTrue?{...prev.moves}:{};moves[a.key]=(moves[a.key]||0)+1;
  const streak=isTrue?prev.trueHits+1:1,combo=linked?prev.hits+1:1;
  const punish=gameTime-q.lastDodgeAt<=38&&q.dodgeCD>0&&(!linked||gap>0);
- const dealtDamage=Math.max(1,Math.round(a.damage*0.8*(p.awakened?1.10:1)));
+ const dealtDamage=Math.max(1,Math.round(a.damage*0.6*(p.awakened?1.05:1)));
   q.health-=dealtDamage;
  const accumulated=Math.max(0,100-q.health),power=(1+accumulated*a.growth)*(p.awakened?1.10:1);
  // A proteção não concede invulnerabilidade automática no N-ésimo golpe.
@@ -735,7 +760,7 @@ function move(p,inp){
  }
  p.x+=p.vx;p.y+=p.vy;p.ground=false;p.platform=null;p.wall=0;
  // One-way platforms: only land when crossing their top from above.
- if(p.vy>=0&&!p.drop){for(const plat of platforms){if(oldY+30<=plat.y+4&&p.y+30>=plat.y&&p.x+17>plat.x&&p.x-17<plat.x+plat.w){if(p.vy>5)burst(p.x,plat.y,'#c0cade88',5,2.5);p.y=plat.y-30;p.vy=0;p.ground=true;p.platform=plat;p.jumps=2;p.airActions=3;p.recovery=true;p.recoveryUsed=false;p.wallGrip=0;p.wallUsed=0;p.wallContact=0;p.fastFall=false;p.dashJump=0;p.cooldown=0;if(!wasGround&&p.dodgeCD>60)p.dodgeCD=60;break}}}
+ if(p.vy>=0&&!p.drop){for(const plat of platforms){const overX=p.x+17>plat.x&&p.x-17<plat.x+plat.w;const crossed=plat.main?p.y+30>=plat.y:(oldY+30<=plat.y+4&&p.y+30>=plat.y);if(crossed&&overX){if(p.vy>5)burst(p.x,plat.y,'#c0cade88',5,2.5);p.y=plat.y-30;p.vy=0;p.ground=true;p.platform=plat;p.jumps=2;p.airActions=3;p.recovery=true;p.recoveryUsed=false;p.wallGrip=0;p.wallUsed=0;p.wallContact=0;p.fastFall=false;p.dashJump=0;p.cooldown=0;if(!wasGround&&p.dodgeCD>60)p.dodgeCD=60;break}}}
  // Solid vertical edges below the main platform, with recovery budget to prevent unlimited wall camping.
  if(!p.ground&&!p.wallLock){
   for(const wall of wallEdges){let limit=wall.x+wall.side*19,oldOutside=(oldX-limit)*wall.side>=-4,newOutside=(p.x-limit)*wall.side;let vertical=p.y+24>wall.top+5&&p.y-20<wall.bottom;
