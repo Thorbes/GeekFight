@@ -214,20 +214,23 @@ function drawMatheus(c,p,portrait=false){
 const keys=new Set(),pressed=new Set(),bindings=[['KeyA','KeyD','KeyW','KeyS','Mouse0','Mouse2','ShiftLeft','Space'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyK','KeyL','Semicolon','ShiftRight']];
 let players=[],particles=[],rings=[],floaters=[],gameTime=0,frame=0,mode='cpu',state='menu',countdown=0,hitStop=0,shake=0,toastTime=0,muted=false,ac=null,winner=null;
 const camera={x:1200,y:390,z:.78,screenY:398};
-const cameraLimits={min:.62,max:.92,padX:86,top:120,bottom:55};
+const STAGE_WIDTH=2400;
 function cameraTarget(fighters){
  const live=fighters.filter(p=>!p.out&&!p.respawn);
  if(!live.length)return {x:1200,y:390,z:.78};
- // Enquadramento lateral de jogo de luta: palco amplo, finito e câmera acompanhando os dois lutadores.
- const xs=live.map(p=>p.x),ys=live.map(p=>p.y);
- const left=Math.min(520,Math.min(...xs)-210),right=Math.max(1880,Math.max(...xs)+210);
- const top=Math.min(215,Math.min(...ys)-100),bottom=Math.max(600,Math.max(...ys)+90);
- const spreadX=Math.max(...xs)-Math.min(...xs),spreadY=Math.max(...ys)-Math.min(...ys);
- const dynamic=1.02-clamp(Math.hypot(spreadX,spreadY*.9)/2050,0,.36);
- const zoom=clamp(Math.min(dynamic,(W-cameraLimits.padX*2)/(right-left),(H-cameraLimits.top-cameraLimits.bottom)/(bottom-top)),cameraLimits.min,cameraLimits.max);
- return {x:(left+right)/2,y:(top+bottom)/2,z:zoom};
+ // Câmera de fighting game: zoom fixo, altura travada e acompanhamento horizontal do centro dos lutadores.
+ const midpoint=live.length===1?live[0].x:(live[0].x+live[1].x)/2;
+ const halfView=W/(2*camera.z);
+ return {x:clamp(midpoint,halfView,STAGE_WIDTH-halfView),y:390,z:.78};
 }
-function updateCamera(dt=1000/60){if(state==='paused')return;let t=state==='menu'?{x:1200,y:390,z:.78}:cameraTarget(players);const speed=t.z<camera.z?.17:.07;const k=1-Math.pow(1-speed,Math.min(dt,50)/(1000/60));const pan=1-Math.pow(.85,Math.min(dt,50)/(1000/60));camera.x=lerp(camera.x,t.x,pan);camera.y=lerp(camera.y,t.y,pan);camera.z=lerp(camera.z,t.z,k)}
+function updateCamera(dt=1000/60){
+ if(state==='paused')return;
+ const target=state==='menu'?{x:1200,y:390,z:.78}:cameraTarget(players);
+ const pan=1-Math.pow(.82,Math.min(dt,50)/(1000/60));
+ camera.x=lerp(camera.x,target.x,pan);
+ camera.y=390;
+ camera.z=.78;
+}
 function worldToScreen(x,y){return {x:W/2+(x-camera.x)*camera.z,y:camera.screenY+(y-camera.y)*camera.z}}
 const bg=document.createElement('canvas');bg.width=W;bg.height=H;const bc=bg.getContext('2d');
 function path(c,pts,fill,stroke,width=1){c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=width;c.lineJoin='round';c.stroke()}}
@@ -522,8 +525,8 @@ o.x=abs>65?Math.sign(dx):0;if(p.aiWait===0&&dy<-65&&p.jumps>0){o.jump=true;p.aiW
 // V0.19 — dados por LUTADOR (não por arma e não por paridade do índice).
 // dano, preparação, ativo, recuperação acerto/erro, largura/altura,
 // lançamento X/Y, atordoamento, crescimento da força, bloqueio pós-acerto/erro.
-function combatMove(damage,start,active,hitEnd,missEnd,reach,height,kx,ky,stun,growth,hitLock,missLock){
- return {damage,start,active,hitEnd,missEnd,reach,height,kx,ky,stun,growth,hitLock,missLock};
+function combatMove(damage,start,active,hitEnd,missEnd,reach,height,kx,ky,stun,hitLock,missLock){
+  return {damage,start,active,hitEnd,missEnd,reach,height,kx,ky,stun,hitLock,missLock};
 }
 // V0.21: recuperação geral e recarga do próprio golpe são independentes.
 // Após um acerto, outros golpes ficam disponíveis no fim da recuperação,
@@ -533,25 +536,25 @@ const fighterKits={
  MATHEUS:{
   ground:{
    light:{
-    neutral:combatMove(6,6,4,5,13,84,74,1.7,-4.9,20,.005,14,16),
-    side:combatMove(8,7,4,5,15,88,44,2.7,-1.8,20,.006,13,17),
-    down:combatMove(8,6,4,6,14,88,52,1.3,-6.6,24,.004,16,18)
+    neutral:combatMove(6,6,4,5,13,84,74,1.7,-4.9,20,14,16),
+    side:combatMove(8,7,4,5,15,88,44,2.7,-1.8,20,13,17),
+    down:combatMove(8,6,4,6,14,88,52,1.3,-6.6,24,16,18)
    },
    heavy:{
-    neutral:combatMove(14,11,5,12,20,94,110,4.7,-12,25,.016,12,15),
-    side:combatMove(14,13,5,13,23,130,59,10,-5,23,.017,13,17),
-    down:combatMove(14,14,6,14,24,124,45,8,-7,24,.015,14,18)
+    neutral:combatMove(14,11,5,12,20,94,110,4.7,-12,25,12,15),
+    side:combatMove(14,13,5,13,23,130,59,10,-5,23,13,17),
+    down:combatMove(14,14,6,14,24,124,45,8,-7,24,14,18)
    }
   },
   air:{
    light:{
-    neutral:combatMove(7,7,4,6,13,82,58,1.7,-5.2,20,.006,14,16),
-    side:combatMove(7,8,4,6,15,94,44,4.5,-2.4,19,.010,13,17),
-    down:combatMove(8,7,4,6,15,88,48,2.4,3.6,21,.007,15,18)
+    neutral:combatMove(7,7,4,6,13,82,58,1.7,-5.2,20,14,16),
+    side:combatMove(7,8,4,6,15,94,44,4.5,-2.4,19,13,17),
+    down:combatMove(8,7,4,6,15,88,48,2.4,3.6,21,15,18)
    },
    heavy:{
-    recovery:combatMove(13,9,5,12,19,98,72,4.5,-10,23,.015,13,16),
-    groundPound:combatMove(13,12,6,13,22,104,56,5,8,25,.015,14,17)
+    recovery:combatMove(13,9,5,12,19,98,72,4.5,-10,23,13,16),
+    groundPound:combatMove(13,12,6,13,22,104,56,5,8,25,14,17)
    }
   }
  }
@@ -654,7 +657,7 @@ function strike(p,q){
  const comboScale=combo===1?1:combo===2?((prev.starterKind||a.kind)==='light'?.9:1):Math.max(.1,1-(combo-2)*.1);
  const dealtDamage=Math.max(1,Math.round(a.damage*6*comboScale*(p.awakened?1.10:1)));
   q.health-=dealtDamage;
- const accumulated=Math.max(0,1000-q.health),power=(1+accumulated*a.growth)*(p.awakened?1.10:1);
+ const power=p.awakened?1.10:1;
  // A proteção não concede invulnerabilidade automática no N-ésimo golpe.
  // O tempo de stun diminui progressivamente enquanto o alvo não recupera ação,
  // Repetição aumenta a influência direcional e a dispersão.
