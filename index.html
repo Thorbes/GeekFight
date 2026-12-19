@@ -164,6 +164,36 @@ body:has(#overlay:not([hidden]))>header{display:none}
 @media(max-height:650px){.fighter-select{gap:6px}.stage-art{height:100px}.match-fighter .stage-art{height:125px}.fighter-option canvas{height:37px}#overlay[data-screen="select"] .menu-footer{margin-top:7px}.stats{gap:2px}}
 @media(max-width:620px){.fighter-platforms,.match-lineup{grid-template-columns:repeat(2,minmax(0,1fr))}.stage-art,.match-fighter .stage-art{height:86px}.stage-name{font-size:12px}.fighter-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.fighter-option strong{font-size:8px}.stats{gap:2px}.stat{font-size:8px}.match-loading .stats{display:none}.match-loading .stage-weapon{display:none}#overlay[data-screen="select"] .modal.main-menu{padding:0}.select-rules{gap:6px}.match-loading{justify-content:safe center}}
 @media(prefers-reduced-motion:reduce){.fighter-select,.match-lineup,.mode-illustrated{animation:none}}
+
+/* V0.23 — HUDs inspirados em Brawlhalla: carregamento, modos e seleção */
+#overlay .mode-buttons .menu-card:focus{outline:none;border-color:#8dffe9;background:#1a414b;transform:translateY(-3px);box-shadow:0 0 0 3px #59e9cc99,0 10px 24px #0008}
+#overlay .mode-buttons .menu-card:focus .menu-title{color:#b4fff0}
+.nav-hint{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;padding:8px 12px;border-radius:6px;background:#06121dcc;border:1px solid #2c5662;color:#a9c9cf;font-size:11px;font-weight:800;letter-spacing:.06em}
+.nav-hint kbd{min-width:20px;height:20px;font-size:11px;margin-right:4px}
+.select-rules{padding:8px 12px;border-radius:6px;background:linear-gradient(90deg,#0a2330,#0c3139 60%,#0a2330);border:1px solid #2f6572;justify-content:center;gap:0}
+.select-rules>*{padding:0 14px;border-right:1px solid #3a7683}.select-rules>*:last-child{border:0}
+.fighter-option.chosen{transform:translateY(-3px)}
+.fighter-option canvas{height:56px}
+.stage-art::after{content:"";position:absolute;left:12%;right:12%;bottom:2px;height:16%;border-radius:50%;background:radial-gradient(ellipse,color-mix(in srgb,var(--accent) 55%,#0a1826),#0a1826 70%);border:2px solid var(--accent);box-shadow:0 0 22px color-mix(in srgb,var(--accent) 50%,transparent);z-index:0}
+.stage-art canvas{z-index:1}
+.stage-id{display:inline-block;padding:2px 10px;border-radius:3px;background:var(--accent);color:#06222a;margin-bottom:4px}
+.stage-weapon{padding:3px 9px;border-radius:10px;background:#0a1b29;border:1px solid #3c6272}
+.stats{padding:6px 8px;background:#07131f99;border-radius:6px}
+.stat i{height:6px}
+#overlay .fighter-stage.active{transform:translateY(-4px)}
+.fighter-orn{display:block;height:9px;width:100%;margin:-8px -8px 6px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:.9;clip-path:polygon(0 0,100% 0,92% 100%,8% 100%)}
+.loading.match-loading{justify-content:flex-start;padding-bottom:78px;gap:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#245560,#081320 78%)}
+.match-heading{width:100%;padding:8px 0;border-bottom:1px solid #4aa7a855;background:linear-gradient(90deg,transparent,#0b2a34cc,transparent)}
+.match-heading small{display:block;color:#7ff5d6;letter-spacing:.3em}
+.match-fighter{border:2px solid color-mix(in srgb,var(--accent) 70%,#0b1c28);border-top-width:6px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 18%,#0f2a38),#07121d);min-height:clamp(260px,52vh,440px);justify-content:space-between}
+.match-fighter .stage-art{flex:1;height:auto;min-height:140px}
+.match-fighter .stage-name{font-size:clamp(14px,2.2vw,28px);text-transform:uppercase}
+.match-fighter .stage-id{font-size:11px}
+.match-fighter .stats{display:grid!important}.match-fighter .stage-weapon{display:inline-block!important}
+.match-loading .match-tip{position:absolute;left:0;right:0;bottom:0;max-width:none;padding:14px 24px;background:#050d16ee;border-top:2px solid #3ec9ad;color:#e6f5f2}
+.match-loading .match-tip:before{content:"DICA · ";color:#7ff5d6;font-weight:900;letter-spacing:.12em}
+.match-loading .loading-track{position:absolute;left:0;right:0;bottom:46px;width:100%;border-radius:0;height:4px}
+@media(max-width:620px){.match-fighter{min-height:190px}.match-loading .stats{font-size:8px}}
 </style></head><body>
 <header><div class="brand"><div class="logo">Geek<b>Fight</b></div><span class="version">PROTÓTIPO V0.22</span></div><div class="toolbar"><button id="menuBtn">Modo de jogo</button><button id="restart">Reiniciar</button><button id="pause">Pausar</button><button class="icon" id="sound" title="Ativar/desativar som" aria-label="Ativar/desativar som">🔊</button><button id="full" title="Tela cheia (F)" aria-label="Tela cheia" aria-pressed="false">⛶ Tela cheia</button></div></header>
 <main class="game-shell" id="shell"><section class="game" id="game"><button id="exitFull" hidden title="Sair da tela cheia (F)" aria-label="Sair da tela cheia">⛶ Sair da tela cheia</button><canvas id="arena" width="1280" height="720" tabindex="0" aria-label="Arena de luta GeekFight"></canvas><div class="hud" id="hud"><div class="time"><strong id="clock">0:00</strong><span id="modeLabel">TREINO</span></div><div class="roster" id="roster"></div></div><div class="toast" id="toast"></div>
@@ -1005,4 +1035,42 @@ function syncFullscreen(){let active=!!document.fullscreenElement||$('shell').cl
 async function toggleFullscreen(){let shell=$('shell');if(document.fullscreenElement){await document.exitFullscreen();syncFullscreen();return}if(shell.classList.contains('immersive')){shell.classList.remove('immersive');document.body.classList.remove('game-immersive');syncFullscreen();return}try{if(!shell.requestFullscreen)throw Error('unsupported');await shell.requestFullscreen()}catch{shell.classList.add('immersive');document.body.classList.add('game-immersive')}syncFullscreen()}
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!keys.has(k))pressed.add(k);keys.add(k)});for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys.delete(k))});
 
-</script></body></html>
+</script><script>
+/* V0.23 — navegação por teclado e apresentação dos HUDs */
+(()=>{
+const hint=h=>{const d=document.createElement('div');d.className='nav-hint';d.innerHTML=h;return d};
+const _dec=decorateModes;decorateModes=function(){
+ _dec();const m=$('modal');m.querySelectorAll('.nav-hint').forEach(e=>e.remove());
+ if(!['play','training','online'].includes($('overlay').dataset.screen))return;
+ m.insertBefore(hint('<span><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> navegar</span><span><kbd>Enter</kbd> selecionar</span>'),m.querySelector('.menu-footer'));
+ const f=$('modeButtons').querySelector('.menu-card');if(f)f.focus({preventScroll:true});
+};
+const _fs=fighterStage;fighterStage=function(i,m,loading=false){
+ const el=_fs(i,m,loading);const o=document.createElement('i');o.className='fighter-orn';el.prepend(o);return el;
+};
+const _csp=characterSelectPage;characterSelectPage=function(){
+ _csp();const m=$('modal');m.querySelectorAll('.nav-hint').forEach(e=>e.remove());
+ m.insertBefore(hint('<span><kbd>←</kbd><kbd>→</kbd> trocar lutador</span><span><kbd>Tab</kbd> próximo jogador</span><span><kbd>Enter</kbd> iniciar</span>'),m.querySelector('.menu-footer'));
+};
+const _ssm=startSelectedMatch;startSelectedMatch=function(){
+ _ssm();const l=$('loading'),s=l.querySelector('.match-heading small');if(s)s.textContent='CARREGANDO';
+};
+document.addEventListener('keydown',e=>{
+ const ov=$('overlay');if(ov.hidden||matchLoading)return;const scr=ov.dataset.screen,k=e.key;
+ if(['play','training','online'].includes(scr)&&k.startsWith('Arrow')){
+  const c=[...$('modeButtons').querySelectorAll('.menu-card')];if(!c.length)return;
+  let i=c.indexOf(document.activeElement);if(i<0)i=0;
+  const cols=getComputedStyle($('modeButtons')).gridTemplateColumns.split(' ').length||1;
+  i+=k==='ArrowRight'?1:k==='ArrowLeft'?-1:k==='ArrowDown'?cols:-cols;
+  c[Math.max(0,Math.min(c.length-1,i))].focus();e.preventDefault();e.stopPropagation();
+ }else if(scr==='select'){
+  const n=matchCount(selectedMode),L=palette.length;
+  if(k==='ArrowRight'||k==='ArrowLeft'){selectedFighters[selectingPlayer]=(selectedFighters[selectingPlayer]+(k==='ArrowRight'?1:L-1))%L;characterSelectPage()}
+  else if(k==='Tab'){selectingPlayer=(selectingPlayer+(e.shiftKey?n-1:1))%n;characterSelectPage()}
+  else if(k==='Enter'){startSelectedMatch()}else return;
+  e.preventDefault();e.stopPropagation();
+ }
+},true);
+})();
+</script>
+</body></html>
