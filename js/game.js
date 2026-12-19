@@ -826,18 +826,42 @@ function physics(){if(state!=='playing')return;if(matchPhase==='finisher'){if(fi
 
 // Dois rastros curtos acompanham as lâminas sem substituir os sprites.
 function drawMatheusSlash(c,a){
- if(a.t<a.start||a.t>=a.start+a.active+3)return;
- const progress=clamp((a.t-a.start)/Math.max(1,a.active+2),0,1);
+ const total=a.start+a.active+a.end;
+ if(a.t>total||a.t<0)return;
+ const windup=a.t<a.start;
+ const active=a.t>=a.start&&a.t<a.start+a.active;
+ const recovery=!windup&&!active;
+ const phase=windup?clamp(a.t/Math.max(1,a.start),0,1):active?clamp((a.t-a.start)/Math.max(1,a.active),0,1):clamp((a.t-a.start-a.active)/Math.max(1,a.end),0,1);
  const up=a.dir==='neutral'||a.dir==='recovery',down=a.dir==='down'||a.dir==='groundPound';
- const heading=up?-1.05:down?.62:-.12,heavy=a.kind==='heavy';
- c.save();c.globalAlpha*=Math.sin(Math.PI*(.18+.73*progress))*.92;c.lineCap='round';
- const radius=Math.min(94,a.reach*.78);
+ const heavy=a.kind==='heavy';
+ const heading=up?-1.05:down?.62:-.12;
+ // A antecipação recolhe as lâminas; o corte abre os dois arcos em sequência.
+ const sweep=windup?-.34+phase*.12:active?-.22+phase*1.22:1.0+phase*.16;
+ const strength=windup?.25:active?1:1-phase*.82;
+ const radius=Math.min(100,a.reach*.82);
+ c.save();
+ c.globalAlpha*=strength*(windup?.58:recovery?.62:.94);
+ c.lineCap='round';c.lineJoin='round';
  for(let n=0;n<2;n++){
-  c.save();c.translate(5+n*6,-12+n*12);c.rotate(heading);
-  const begin=-.73+progress*.85+n*.14,end=begin+(heavy?1.1:.82);
-  c.strokeStyle='#80ceef';c.lineWidth=heavy?8:5;c.beginPath();c.ellipse(0,0,radius-n*13,(heavy?36:27)-n*5,0,begin,end);c.stroke();
-  c.strokeStyle='#ecfaff';c.lineWidth=heavy?3:2;c.beginPath();c.ellipse(0,0,radius-n*13,(heavy?36:27)-n*5,0,begin,end);c.stroke();c.restore();
- }c.restore();
+  c.save();
+  c.translate(5+n*8,-12+n*11);
+  c.rotate(heading+(n===0?-.10:.12));
+  const r=radius-n*15,thick=heavy?9:6;
+  const begin=sweep+(n===0?-.16:.10);
+  const span=windup?.22:active?(heavy?1.34:1.08):Math.max(.12,.55*(1-phase));
+  // Rastro colorido externo e fio claro interno para sugerir velocidade e brilho.
+  c.strokeStyle=n===0?'#72d8ff':'#b4f4ff';
+  c.lineWidth=thick;c.beginPath();c.ellipse(0,0,r,heavy?39:29,0,begin,begin+span);c.stroke();
+  c.strokeStyle='#efffff';c.lineWidth=heavy?3.5:2.4;
+  c.beginPath();c.ellipse(0,0,r-2,heavy?34:25,0,begin+.035,begin+span*.88);c.stroke();
+  if(active){
+   c.globalAlpha*=.38;
+   c.strokeStyle='#ffffff';c.lineWidth=1.5;
+   c.beginPath();c.ellipse(0,0,r+7,heavy?43:33,0,begin-.12,begin+span*.72);c.stroke();
+  }
+  c.restore();
+ }
+ c.restore();
 }
 function drawFighter(c,p,portrait=false){
  const pal=fighterPalette(p),phase=p.run||0,matheusReady=(p.fighterId??p.i)===0&&matheusSheets.idle.ready;let speed=Math.abs(p.vx||0),walk=p.ground&&speed>1,bob=portrait||matheusReady?0:walk?Math.sin(phase)*1.8:Math.sin(frame*.06+p.i)*1.3,limb=walk?Math.sin(phase)*9:0,a=p.attack,active=a&&a.t>=a.start&&a.t<a.start+a.active,wind=a&&a.t<a.start;
