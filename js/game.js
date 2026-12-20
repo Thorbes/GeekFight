@@ -75,25 +75,44 @@ function extractArmedMatheus(image,sheet){
   const frame=document.createElement('canvas');frame.width=w;frame.height=h;
   const c=frame.getContext('2d',{willReadFrequently:true});c.drawImage(image,left,top,w,h,0,0,w,h);
   const pixels=c.getImageData(0,0,w,h),data=pixels.data;
-  for(let k=3;k<data.length;k+=4){
-   data[k]=sheet.airBackground?clamp((data[k]-237)*255/11,0,255):sheet.paleBackground?clamp((data[k]-213)*255/30,0,255):clamp((data[k]-100)*255/135,0,255);
-  }
-  // A folha aérea tem uma grade branca residual; mantém só a silhueta
-  // conectada, preservando o contorno e os dois punhos e lâminas.
-  if(sheet.airBackground){
-   const size=w*h,seen=new Uint8Array(size),queue=new Int32Array(size);let best=[];
-   for(let p=0;p<size;p++){
-    if(seen[p]||data[p*4+3]<24)continue;
-    let first=0,last=1;queue[0]=p;seen[p]=1;
-    while(first<last){
-     const q=queue[first++],x=q%w,y=(q/w)|0;
-     const add=k=>{if(!seen[k]&&data[k*4+3]>=24){seen[k]=1;queue[last++]=k}};
-     if(x>0)add(q-1);if(x<w-1)add(q+1);if(y>0)add(q-w);if(y<h-1)add(q+w);
-    }
-    if(last>best.length)best=queue.slice(0,last);
+  if(sheet.airBackground||sheet.paleBackground){
+   // O fundo branco dos sprites antigos era lido como alpha opaco e virava
+   // uma placa branca durante o pulo. Remove branco conectado às bordas,
+   // mas mantém brilhos brancos internos nas lâminas e no personagem.
+   const size=w*h,seen=new Uint8Array(size),queue=new Int32Array(size);
+   const isBackdrop=p=>{
+    const k=p*4,r=data[k],g=data[k+1],b=data[k+2];
+    return Math.min(r,g,b)>218&&Math.max(r,g,b)-Math.min(r,g,b)<34;
+   };
+   let first=0,last=0;
+   const seed=p=>{if(p>=0&&p<size&&!seen[p]&&isBackdrop(p)){seen[p]=1;queue[last++]=p}};
+   for(let x=0;x<w;x++){seed(x);seed((h-1)*w+x)}
+   for(let y=0;y<h;y++){seed(y*w);seed(y*w+w-1)}
+   while(first<last){
+    const p=queue[first++],x=p%w,y=(p/w)|0;
+    seed(x>0?p-1:-1);seed(x<w-1?p+1:-1);
+    seed(y>0?p-w:-1);seed(y<h-1?p+w:-1);
    }
-   const keep=new Uint8Array(size);for(const p of best)keep[p]=1;
-   for(let p=0;p<size;p++)if(!keep[p])data[p*4+3]=0;
+   for(let p=0;p<size;p++)if(seen[p])data[p*4+3]=0;
+   // A folha aérea também tem pequenos fragmentos da grade: mantém a
+   // silhueta principal após retirar o fundo, sem apagar os detalhes brancos.
+   if(sheet.airBackground){
+    const keep=new Uint8Array(size),visited=new Uint8Array(size);let best=[];
+    for(let p=0;p<size;p++){
+     if(visited[p]||data[p*4+3]<24)continue;
+     let head=0,tail=1;queue[0]=p;visited[p]=1;
+     while(head<tail){
+      const q=queue[head++],x=q%w,y=(q/w)|0;
+      const add=n=>{if(!visited[n]&&data[n*4+3]>=24){visited[n]=1;queue[tail++]=n}};
+      if(x>0)add(q-1);if(x<w-1)add(q+1);if(y>0)add(q-w);if(y<h-1)add(q+w);
+     }
+     if(tail>best.length)best=queue.slice(0,tail);
+    }
+    for(const p of best)keep[p]=1;
+    for(let p=0;p<size;p++)if(!keep[p])data[p*4+3]=0;
+   }
+  }else{
+   for(let k=3;k<data.length;k+=4)data[k]=clamp((data[k]-100)*255/135,0,255);
   }
   c.putImageData(pixels,0,0);
   const anchorX=sheet.absoluteAnchors?sheet.absoluteAnchors[n]-left:sheet.anchors[n]*w/362;
@@ -236,7 +255,7 @@ function drawMatheus(c,p,portrait=false){
   index=a.mode==='jump'?jumpFrame(p,a):a.landing>a.landingTotal*.45?10:11;
  }else if(a.brakeAge!=null&&matheusSheets.dashBrake.ready){
   sheet=matheusSheets.dashBrake;index=6+Math.min(5,a.brakeAge);
- }else if(a.mode==='idle'){const idleFlow=[0,1,2,3,4,5,4,3,2,1];index=idleFlow[Math.floor(a.time/7)%idleFlow.length];}
+ }else if(a.mode==='idle'){const idleFlow=[0,1,2,3,4,5,4,3,2,1];index=idleFlow[Math.floor(a.time/11)%idleFlow.length];}
  else if(sheet.cycle)index=sheet.cycle[Math.floor(a.phase*sheet.cycle.length)%sheet.cycle.length];
  if(!sheet.ready||!sheet.frames[index]){
   sheet=matheusSheets.idle;index=0;
@@ -244,12 +263,15 @@ function drawMatheus(c,p,portrait=false){
  }
  const b=sheet.frames[index],scale=(portrait?64:sheet.height)/(sheet.bodyHeight*b.sh/362);
  const motion=!portrait&&attackPose?matheusAttackMotion(p.attack):null;
+ const idleT=!portrait&&!attackPose&&a.mode==='idle'?a.time/60:0;
+ const idleMotion=idleT?{x:Math.sin(idleT*1.7)*.55,y:Math.sin(idleT*2.1)*.75,angle:Math.sin(idleT*1.7)*.012,scale:1+Math.sin(idleT*2.1)*.002}:null;
  c.save();
  if(!portrait&&sheet===matheusSheets.dashBrake&&a.dashFrame==null&&a.brakeFacing&&a.brakeFacing!==p.facing)c.scale(-1,1);
- if(motion){
-  // O pivô fica no centro do tronco; os pés não deslizam durante a rotação.
-  c.translate(motion.x,motion.y);
-  c.translate(0,-42);c.rotate(motion.angle);c.scale(motion.sx,motion.sy);c.translate(0,42);
+ if(motion||idleMotion){
+  // O pivô fica no centro do tronco; as espadas acompanham o corpo sem deslizar os pés.
+  const m=motion||{x:idleMotion.x,y:idleMotion.y,angle:idleMotion.angle,sx:idleMotion.scale,sy:idleMotion.scale};
+  c.translate(m.x,m.y);
+  c.translate(0,-42);c.rotate(m.angle);c.scale(m.sx,m.sy);c.translate(0,42);
  }
  c.drawImage(b.image,-b.anchorX*scale,(portrait?0:30)-sheet.floor*b.sh/362*scale,b.sw*scale,b.sh*scale);
  c.restore();return true;
