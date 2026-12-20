@@ -180,11 +180,48 @@ function matheusAttackPose(p){
   sheet=a.dir==='down'||a.dir==='groundPound'?matheusSheets.attackDown:a.dir==='neutral'||a.dir==='recovery'?matheusSheets.attackNeutral:matheusSheets.attackSide;
  }
  if(!sheet.ready)return null;
- let f;
- if(a.t<a.start)f=Math.min(2,Math.floor(a.t/Math.max(1,a.start)*3));
- else if(a.t<a.start+a.active)f=3+Math.min(1,Math.floor((a.t-a.start)/Math.max(1,a.active)*2));
- else f=(a.t-a.start-a.active)<a.end*.25?4:5;
- return {sheet,index:offset+f};
+ const start=Math.max(1,a.start),active=Math.max(1,a.active),end=Math.max(1,a.end);
+ let f,stage,progress;
+ if(a.t<a.start){
+  stage='windup';progress=clamp(a.t/start,0,1);
+  f=Math.min(2,Math.floor(progress*3));
+ }else if(a.t<a.start+a.active){
+  stage='active';progress=clamp((a.t-a.start)/active,0,1);
+  f=3+(progress<.46?0:1);
+ }else{
+  stage='recovery';progress=clamp((a.t-a.start-a.active)/end,0,1);
+  f=progress<.22?4:5;
+ }
+ return {sheet,index:offset+f,stage,progress};
+}
+// A arma ganha peso com o corpo: recolhe, acelera atravessando o alvo e
+// continua um pouco além do corte antes de retornar à guarda.
+function matheusAttackMotion(a){
+ const heavy=a.kind==='heavy',power=heavy?1.18:.82;
+ const direction=a.dir==='neutral'||a.dir==='recovery' ? -.82 :
+  a.dir==='down'||a.dir==='groundPound' ? 1.12 : 1;
+ const lean=.082*power*direction;
+ const start=Math.max(1,a.start),active=Math.max(1,a.active),end=Math.max(1,a.end);
+ const smooth=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+ const easeOut=t=>1-Math.pow(1-clamp(t,0,1),3);
+ let angle=0,x=0,y=0,sx=1,sy=1;
+ if(a.t<a.start){
+  const t=smooth(a.t/start);
+  angle=-lean*.72*t;x=-2.8*t;y=1.8*t;
+  sx=1-.012*t;sy=1+.022*t;
+ }else if(a.t<a.start+a.active){
+  const t=easeOut((a.t-a.start)/active);
+  angle=lerp(-lean*.72,lean*1.08,t);
+  x=lerp(-2.8,4.6,t);y=lerp(1.8,-2.8,t);
+  sx=lerp(.988,1.022,t);sy=lerp(1.022,.978,t);
+ }else{
+  const t=(a.t-a.start-a.active)/end,settle=1-smooth(t);
+  const rebound=Math.sin(Math.min(1,t*1.7)*Math.PI)*.9*(1-t);
+  angle=lean*.72*settle+rebound*.018;
+  x=4.1*settle;y=-2.3*settle+rebound;
+  sx=1+.012*settle;sy=1-.012*settle;
+ }
+ return {angle,x,y,sx,sy};
 }
 function drawMatheus(c,p,portrait=false){
  const a=p.visualAnim||{mode:p.ground?'idle':'jump',phase:0,time:0,air:0};
@@ -206,8 +243,14 @@ function drawMatheus(c,p,portrait=false){
   if(!sheet.ready)return false;
  }
  const b=sheet.frames[index],scale=(portrait?64:sheet.height)/(sheet.bodyHeight*b.sh/362);
+ const motion=!portrait&&attackPose?matheusAttackMotion(p.attack):null;
  c.save();
  if(!portrait&&sheet===matheusSheets.dashBrake&&a.dashFrame==null&&a.brakeFacing&&a.brakeFacing!==p.facing)c.scale(-1,1);
+ if(motion){
+  // O pivô fica no centro do tronco; os pés não deslizam durante a rotação.
+  c.translate(motion.x,motion.y);
+  c.translate(0,-42);c.rotate(motion.angle);c.scale(motion.sx,motion.sy);c.translate(0,42);
+ }
  c.drawImage(b.image,-b.anchorX*scale,(portrait?0:30)-sheet.floor*b.sh/362*scale,b.sw*scale,b.sh*scale);
  c.restore();return true;
 }
@@ -824,42 +867,50 @@ function physics(){if(state!=='playing')return;if(matchPhase==='finisher'){if(fi
  
 }
 
-// Dois rastros curtos acompanham as lâminas sem substituir os sprites.
-function drawMatheusSlash(c,a){
- const total=a.start+a.active+a.end;
- if(a.t>total||a.t<0)return;
- const windup=a.t<a.start;
- const active=a.t>=a.start&&a.t<a.start+a.active;
- const recovery=!windup&&!active;
- const phase=windup?clamp(a.t/Math.max(1,a.start),0,1):active?clamp((a.t-a.start)/Math.max(1,a.active),0,1):clamp((a.t-a.start-a.active)/Math.max(1,a.end),0,1);
- const up=a.dir==='neutral'||a.dir==='recovery',down=a.dir==='down'||a.dir==='groundPound';
- const heavy=a.kind==='heavy';
- const heading=up?-1.05:down?.62:-.12;
- // A antecipação recolhe as lâminas; o corte abre os dois arcos em sequência.
- const sweep=windup?-.34+phase*.12:active?-.22+phase*1.22:1.0+phase*.16;
- const strength=windup?.25:active?1:1-phase*.82;
- const radius=Math.min(100,a.reach*.82);
+// Linhas de corte: traços finos que mostram o caminho das duas lâminas.
+// Não são círculos, halos ou cópias sólidas das espadas.
+function drawMatheusSlash(c,a,pose){
+ if(!pose||pose.stage==='windup')return;
+ const heavy=a.kind==='heavy',air=a.air;
+ const fade=pose.stage==='active'
+  ? .72+.28*Math.sin(Math.PI*pose.progress)
+  : clamp(1-pose.progress/.18,0,1);
+ if(fade<=.02)return;
+ const drift=pose.stage==='active'?lerp(-4,7,pose.progress):7;
+ let cuts;
+ if(a.dir==='neutral'||a.dir==='recovery'){
+  cuts=[
+   {s:[15,-20],q:[96,-68],e:[91,-126],w:heavy?3.4:2.5},
+   {s:[30,-33],q:[82,-78],e:[79,-113],w:heavy?1.8:1.25}
+  ];
+ }else if(a.dir==='down'||a.dir==='groundPound'){
+  cuts=[
+   {s:[16,-126],q:[104,-76],e:[117,-16],w:heavy?3.4:2.5},
+   {s:[32,-113],q:[86,-73],e:[101,-29],w:heavy?1.8:1.25}
+  ];
+ }else{
+  cuts=[
+   {s:[16,-111],q:[91,-117],e:[121,-20],w:heavy?3.4:2.5},
+   {s:[31,-119],q:[82,-101],e:[105,-36],w:heavy?1.8:1.25}
+  ];
+ }
  c.save();
- c.globalAlpha*=strength*(windup?.58:recovery?.62:.94);
+ c.globalAlpha*=fade*(air?.88:1);
  c.lineCap='round';c.lineJoin='round';
- for(let n=0;n<2;n++){
-  c.save();
-  c.translate(5+n*8,-12+n*11);
-  c.rotate(heading+(n===0?-.10:.12));
-  const r=radius-n*15,thick=heavy?9:6;
-  const begin=sweep+(n===0?-.16:.10);
-  const span=windup?.22:active?(heavy?1.34:1.08):Math.max(.12,.55*(1-phase));
-  // Rastro colorido externo e fio claro interno para sugerir velocidade e brilho.
-  c.strokeStyle=n===0?'#72d8ff':'#b4f4ff';
-  c.lineWidth=thick;c.beginPath();c.ellipse(0,0,r,heavy?39:29,0,begin,begin+span);c.stroke();
-  c.strokeStyle='#efffff';c.lineWidth=heavy?3.5:2.4;
-  c.beginPath();c.ellipse(0,0,r-2,heavy?34:25,0,begin+.035,begin+span*.88);c.stroke();
-  if(active){
-   c.globalAlpha*=.38;
-   c.strokeStyle='#ffffff';c.lineWidth=1.5;
-   c.beginPath();c.ellipse(0,0,r+7,heavy?43:33,0,begin-.12,begin+span*.72);c.stroke();
-  }
-  c.restore();
+ c.shadowColor='#8deaff';c.shadowBlur=heavy?5:3;
+ for(let i=0;i<cuts.length;i++){
+  const cut=cuts[i],ox=drift+(i?3:0),oy=air?-13:0;
+  const sx=cut.s[0]+ox,sy=cut.s[1]+oy;
+  const qx=cut.q[0]+ox+pose.progress*2,qy=cut.q[1]+oy;
+  const ex=cut.e[0]+ox+pose.progress*5,ey=cut.e[1]+oy;
+  const gradient=c.createLinearGradient(sx,sy,ex,ey);
+  gradient.addColorStop(0,'rgba(108,213,247,0)');
+  gradient.addColorStop(.2,'rgba(142,231,255,.72)');
+  gradient.addColorStop(.55,'rgba(245,255,255,1)');
+  gradient.addColorStop(.82,'rgba(174,240,255,.82)');
+  gradient.addColorStop(1,'rgba(108,213,247,0)');
+  c.strokeStyle=gradient;c.lineWidth=cut.w;
+  c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(qx,qy,ex,ey);c.stroke();
  }
  c.restore();
 }
@@ -883,7 +934,8 @@ function drawFighter(c,p,portrait=false){
    path(c,[[-20,-39],[-12,-47],[14,-47],[24,-36],[20,-16],[10,-10],[-13,-11],[-23,-23]],main,outline,3);path(c,[[-18,-41],[15,-41],[22,-33],[18,-24],[-18,-24]],'#381f39',outline,2);path(c,[[-13,-34],[17,-35],[16,-28],[-12,-28]],pal.accent);line(c,-5,-44,10,-44,'#ffe1ad',3);round(c,-27,-32,8,16,3,pal.dark,outline,2);
   }
  }
- if(p.attack&&!portrait&&usesMatheus&&matheusAttackPose(p))drawMatheusSlash(c,p.attack);
+ const slashPose=p.attack&&!portrait&&usesMatheus?matheusAttackPose(p):null;
+ if(slashPose)drawMatheusSlash(c,p.attack,slashPose);
  else if(p.attack&&!portrait){let b=p.attack;if(b.t>=b.start-2&&b.t<b.start+b.active+4){let t=(b.t-b.start+2)/(b.active+6),rr=b.reach*.70,theta=b.dir==='neutral'?-Math.PI/2:b.dir==='down'?Math.PI/3:0;c.save();c.rotate(theta);c.globalAlpha=clamp(1-t*.55,.15,1);c.strokeStyle=pal.accent;c.lineWidth=b.kind==='light'?6:12;c.beginPath();c.arc(4,0,rr,-1.0+t*.7,1.0+t*.7);c.stroke();c.strokeStyle='#fff7dd';c.lineWidth=3;c.beginPath();c.arc(4,0,rr-2,-.75+t*.7,.75+t*.7);c.stroke();c.restore()}}
  if(!portrait&&p.dodge){c.globalAlpha=.6;c.strokeStyle='#d9faff';c.lineWidth=3;c.beginPath();c.ellipse(0,-6,38,48,0,0,Math.PI*2);c.stroke()}
  c.restore()
