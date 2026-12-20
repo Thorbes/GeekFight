@@ -117,7 +117,7 @@ function extractArmedMatheus(image,sheet){
   if(sheet.trimEdge){
    // As folhas de salto foram exportadas com um contorno branco tipo adesivo.
    // Remove só a primeira camada externa do recorte, preservando os detalhes internos.
-   const edge=new Uint8Array(size);
+   const edgeSize=w*h,edge=new Uint8Array(edgeSize);
    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
     const p=y*w+x;if(data[p*4+3]===0)continue;
     let border=false;
@@ -128,7 +128,7 @@ function extractArmedMatheus(image,sheet){
     }
     if(border)edge[p]=1;
    }
-   for(let p=0;p<size;p++)if(edge[p])data[p*4+3]=0;
+   for(let p=0;p<edgeSize;p++)if(edge[p])data[p*4+3]=0;
   }
   c.putImageData(pixels,0,0);
   const anchorX=sheet.absoluteAnchors?sheet.absoluteAnchors[n]-left:sheet.anchors[n]*w/362;
