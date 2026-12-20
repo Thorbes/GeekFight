@@ -289,9 +289,9 @@ function drawMatheus(c,p,portrait=false){
   c.translate(m.x,m.y);
   c.translate(0,-42);c.rotate(m.angle);c.scale(m.sx,m.sy);c.translate(0,42);
  }
- c.drawImage(b.image,-b.anchorX*scale,(portrait?0:30)-sheet.floor*b.sh/362*scale,b.sw*scale,b.sh*scale);
- // Os rastros acompanham a mesma rotação e deslocamento do tronco e das espadas.
+ // O rastro é desenhado atrás da arte; as lâminas ficam sempre nítidas à frente.
  if(attackPose)drawMatheusSlash(c,p.attack,attackPose);
+ c.drawImage(b.image,-b.anchorX*scale,(portrait?0:30)-sheet.floor*b.sh/362*scale,b.sw*scale,b.sh*scale);
  c.restore();return true;
 }
 const keys=new Set(),pressed=new Set(),bindings=[['KeyA','KeyD','KeyW','KeyS','Mouse0','Mouse2','ShiftLeft','Space'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyK','KeyL','Semicolon','ShiftRight']];
@@ -963,40 +963,40 @@ function drawMatheusSlash(c,a,pose){
  if(!pose||pose.stage==='windup')return;
  const heavy=a.kind==='heavy',air=a.air;
  const fade=pose.stage==='active'
-  ? .62+.24*Math.sin(Math.PI*pose.progress)
-  : clamp(1-pose.progress/.16,0,1);
+  ? .30+.10*Math.sin(Math.PI*pose.progress)
+  : clamp((1-pose.progress/.16)*.18,0,.18);
  if(fade<=.02)return;
  const drift=pose.stage==='active'?lerp(-2,4,pose.progress):4;
  let cuts;
  if(a.dir==='neutral'||a.dir==='recovery'){
   // Corte ascendente: os dois rastros partem das empunhaduras e sobem juntos.
   cuts=[
-   {s:[25,-43],q:[66,-88],e:[108,-126],w:heavy?2.5:1.8},
-   {s:[39,-32],q:[79,-76],e:[119,-109],w:heavy?1.55:1.1}
+   {s:[25,-34],q:[63,-76],e:[99,-112],w:heavy?1.8:1.25},
+   {s:[39,-23],q:[73,-64],e:[107,-92],w:heavy?1.1:.8}
   ];
  }else if(a.dir==='down'||a.dir==='groundPound'){
   // Corte descendente, acompanhando a inclinação das lâminas.
   cuts=[
-   {s:[25,-108],q:[69,-61],e:[113,-17],w:heavy?2.5:1.8},
-   {s:[39,-96],q:[83,-56],e:[119,-29],w:heavy?1.55:1.1}
+   {s:[25,-98],q:[65,-54],e:[99,-24],w:heavy?1.8:1.25},
+   {s:[39,-86],q:[77,-48],e:[106,-35],w:heavy?1.1:.8}
   ];
  }else if(heavy){
   // O golpe lateral forte cruza as duas espadas em X.
   cuts=[
-   {s:[25,-79],q:[70,-56],e:[118,-34],w:2.6},
-   {s:[28,-27],q:[72,-51],e:[114,-77],w:1.65}
+   {s:[25,-69],q:[57,-52],e:[92,-42],w:1.8},
+   {s:[28,-17],q:[58,-46],e:[90,-67],w:1.1}
   ];
  }else{
   // O golpe lateral leve segue as duas lâminas quase paralelas.
   cuts=[
-   {s:[24,-59],q:[73,-64],e:[121,-55],w:1.9},
-   {s:[26,-32],q:[74,-36],e:[118,-28],w:1.15}
+   {s:[24,-48],q:[61,-51],e:[99,-45],w:1.3},
+   {s:[26,-20],q:[63,-23],e:[96,-17],w:.85}
   ];
  }
  c.save();
  c.globalAlpha*=fade*(air?.82:1);
  c.lineCap='round';c.lineJoin='round';
- c.shadowColor='#8deaff';c.shadowBlur=heavy?3:1.5;
+ c.shadowColor='#8deaff';c.shadowBlur=heavy?1.6:.8;
  for(let i=0;i<cuts.length;i++){
   const cut=cuts[i],ox=drift+(i?2:0),oy=air?-9:0;
   const sx=cut.s[0]+ox,sy=cut.s[1]+oy;
@@ -1004,8 +1004,8 @@ function drawMatheusSlash(c,a,pose){
   const ex=cut.e[0]+ox+pose.progress*3,ey=cut.e[1]+oy;
   const gradient=c.createLinearGradient(sx,sy,ex,ey);
   gradient.addColorStop(0,'rgba(108,213,247,0)');
-  gradient.addColorStop(.2,'rgba(142,231,255,.48)');
-  gradient.addColorStop(.5,'rgba(235,252,255,.9)');
+  gradient.addColorStop(.2,'rgba(142,231,255,.34)');
+  gradient.addColorStop(.5,'rgba(235,252,255,.72)');
   gradient.addColorStop(.82,'rgba(174,240,255,.52)');
   gradient.addColorStop(1,'rgba(108,213,247,0)');
   c.strokeStyle=gradient;c.lineWidth=cut.w;
