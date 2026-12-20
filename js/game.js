@@ -509,18 +509,106 @@ const matchCount=()=>2;
 let selectionBack=playMenu,matchLoading=false;
 const playerName=(i,m)=>i===0?'P1 · VOCÊ':m==='local'?'P2 · LOCAL':m==='training'?'P2 · ALVO':'P'+(i+1)+' · CPU';
 const stageColor=(id)=>palette[id].accent;
-const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':id===4?'Punhos · Ferrão':'Manoplas · protótipo';
+const weaponName=id=>id===0?'Espadas duplas':id===2?'Lâmina · protótipo':id===4?'Ferrão · estilo Hollow Knight':'Manoplas · protótipo';
 const deniBoyArt=new Image();deniBoyArt.decoding='async';deniBoyArt.onload=()=>{if(typeof paintMenuPreviews==='function')paintMenuPreviews();if(typeof refreshMatheusPortrait==='function')refreshMatheusPortrait();if(typeof refreshDeniBoyPortraits==='function')refreshDeniBoyPortraits();};deniBoyArt.src='lutadores/DeniBoy/ea06f7e4-60cb-4fd4-b07f-d2412a6401da.webp';
 function refreshDeniBoyPortraits(){
  for(const p of players){if((p.fighterId??p.i)!==4)continue;const pc=$('portrait'+p.i);if(!pc)continue;const c=pc.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,pc.width,pc.height);c.save();c.translate(36,55);c.scale(1.12,1.12);drawFighter(c,{...p,x:0,y:0,facing:1},true);c.restore();}
 }
+// O Ferrão usa a mesma lógica de antecipação, impacto e recuperação do golpe
+// já calculado pelo combate. Esta camada é exclusivamente visual.
+function deniBoyWeaponPose(p,portrait=false){
+ const a=p.attack,mode=p.animMode||(!p.ground?'jump':'idle');
+ const speed=Math.abs(p.vx||0),t=(p.animTime||0);
+ let bodyAngle=0,bodyX=0,bodyY=0,weaponAngle=-.12,weaponX=0,weaponY=0;
+ if(mode==='idle'){
+  const breath=Math.sin(frame*.045+(p.i||0)*.7);
+  bodyY=breath*.65;bodyAngle=breath*.012;
+  weaponAngle=-.18+breath*.045;
+ }else if(mode==='walk'){
+  const stride=p.run||0;bodyY=Math.abs(Math.sin(stride))*.8;
+  bodyAngle=Math.sin(stride)*.025;
+  weaponAngle=-.16+Math.sin(stride+.7)*.13;
+  weaponY=Math.sin(stride+.7)*1.3;
+ }else if(mode==='run'){
+  const stride=p.run||0;bodyX=1.1;bodyY=Math.abs(Math.sin(stride))*.9;
+  bodyAngle=-.055+Math.sin(stride)*.035;
+  weaponAngle=-.35+Math.sin(stride+.8)*.2;
+  weaponY=-2+Math.sin(stride)*1.5;
+ }else if(mode==='jump'){
+  const vy=p.vy||0,air=clamp((vy+8)/18,-1,1);
+  bodyAngle=vy<0?-.035:.045;bodyY=-1.2;
+  weaponAngle=vy<0?-.42:.16;
+  weaponY=air*2;
+ }
+ let trail=0,stage='guard',progress=0;
+ if(a){
+  const start=Math.max(1,a.start),active=Math.max(1,a.active),end=Math.max(1,a.end);
+  if(a.t<a.start){
+   stage='windup';progress=clamp(a.t/start,0,1);
+   const pull=progress*progress*(3-2*progress);
+   weaponAngle=a.dir==='neutral'||a.dir==='recovery'?-1.18:a.dir==='down'||a.dir==='groundPound'?1.45:-1.32;
+   weaponAngle+=a.dir==='down'||a.dir==='groundPound'?-.12*pull:.16*pull;
+   weaponX=-5*pull;weaponY=-3*pull;bodyAngle=-.075*pull;bodyX=-1.5*pull;
+  }else if(a.t<a.start+a.active){
+   stage='active';progress=clamp((a.t-a.start)/active,0,1);
+   const sweep=1-Math.pow(1-progress,3);
+   if(a.dir==='neutral'||a.dir==='recovery'){
+    weaponAngle=lerp(-1.18,-.05,sweep);weaponY=lerp(-3,-18,sweep);bodyAngle=-.11+sweep*.04;
+   }else if(a.dir==='down'||a.dir==='groundPound'){
+    weaponAngle=lerp(1.33,.28,sweep);weaponY=lerp(-2,12,sweep);bodyAngle=.08-sweep*.03;
+   }else{
+    weaponAngle=lerp(-1.12,.12,sweep);weaponY=lerp(-4,2,sweep);bodyAngle=-.07+sweep*.12;
+   }
+   weaponX=lerp(-4,5,sweep);bodyX=lerp(-1,3,sweep);
+   trail=1;
+  }else{
+   stage='recovery';progress=clamp((a.t-a.start-a.active)/end,0,1);
+   const settle=1-(progress*progress*(3-2*progress));
+   const target=a.dir==='neutral'||a.dir==='recovery'?- .18:a.dir==='down'||a.dir==='groundPound'?.22:-.12;
+   weaponAngle=lerp(target,weaponAngle,settle);
+   weaponY*=settle;weaponX*=settle;bodyAngle*=settle;bodyX*=settle;
+   trail=.18*(1-progress);
+  }
+ }
+ if(p.stun){bodyAngle+=clamp((p.vx||0)*.012,-.22,.22);weaponAngle+=.25}
+ if(p.dodge){bodyAngle+=Math.sin((12-p.dodge)/12*Math.PI)*.12;weaponAngle-=.2}
+ return {bodyAngle,bodyX,bodyY,weaponAngle,weaponX,weaponY,trail,stage,progress,heavy:!!(a&&a.kind==='heavy'),air:!!(a&&a.air),portrait};
+}
+function drawDeniBoyNail(c,pose,pal){
+ const bladeLength=pose.heavy?62:52,baseX=0,baseY=0;
+ c.save();c.translate(18+pose.weaponX,-22+pose.weaponY);c.rotate(pose.weaponAngle);
+ // Rastro curto e direcional, só durante o impacto; nunca forma um halo.
+ if(pose.trail>.025){
+  c.save();c.globalAlpha=pose.trail*(pose.heavy?.32:.22);
+  c.strokeStyle='#dceeff';c.lineWidth=pose.heavy?5:3;c.lineCap='round';
+  c.beginPath();c.moveTo(8,0);c.quadraticCurveTo(bladeLength*.42,-(pose.heavy?17:11),bladeLength-4,-2);c.stroke();
+  c.globalAlpha*=.55;c.strokeStyle='#ffffff';c.lineWidth=1.5;
+  c.beginPath();c.moveTo(13,2);c.quadraticCurveTo(bladeLength*.48,-7,bladeLength-7,0);c.stroke();c.restore();
+ }
+ // Cabo escuro, pomo e guarda pequena, mantendo a silhueta de um Ferrão.
+ round(c,-12,-4,17,8,3,'#202b3b','#0b111d',2);
+ circle(c,-13,0,4,'#b8d7ff','#202b3b',2);
+ line(c,2,-8,2,8,'#d8e4f4',3);
+ // Lâmina longa, fina e ligeiramente afilada.
+ path(c,[[1,-4],[bladeLength*.78,-2.2],[bladeLength,0],[bladeLength*.78,2.2],[1,4]],'#dce8f5','#71849e',1.5);
+ line(c,8,-1,bladeLength*.78,-.7,'#ffffff',1.2);
+ c.restore();
+}
 function drawDeniBoy(c,p,portrait=false){
  if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
- // A arte original é uma ilustração de corpo inteiro; limitar a altura
- // ao mesmo espaço visual dos demais lutadores evita que pareça gigante.
  const h=portrait?54:68,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
- const bob=portrait?0:(p.ground&&Math.abs(p.vx||0)>1?Math.sin(p.run||0)*1.2:Math.sin(frame*.06+p.i)*.8);
- c.save();c.globalAlpha=p.flash&&frame%4<2?.72:1;c.drawImage(deniBoyArt,-w/2,-(portrait?55:42)+bob,w,h);c.restore();return true;
+ const pose=deniBoyWeaponPose(p,portrait),baseY=portrait?-55:-42;
+ c.save();
+ c.globalAlpha=p.flash&&frame%4<2?.72:1;
+ c.translate(pose.bodyX,pose.bodyY);c.translate(0,-24);c.rotate(pose.bodyAngle);c.translate(0,24);
+ c.drawImage(deniBoyArt,-w/2,baseY,w,h);
+ if(!portrait)drawDeniBoyNail(c,pose,palette[4]);
+ else{
+  // Retrato mantém a arma visível sem efeito de ataque.
+  const mini={...pose,weaponAngle:-.22,weaponX:0,weaponY:0,trail:0,heavy:false};
+  c.save();c.scale(.72,.72);drawDeniBoyNail(c,mini,palette[4]);c.restore();
+ }
+ c.restore();return true;
 }
 function previewCanvas(id,portrait=false){const c=document.createElement('canvas');c.width=portrait?88:240;c.height=portrait?80:190;c.dataset.preview=id;c.dataset.portrait=portrait?'1':'0';return c}
 function paintPreview(c,id,portrait=false,time=0,index=0){
