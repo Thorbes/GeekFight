@@ -290,6 +290,8 @@ function drawMatheus(c,p,portrait=false){
   c.translate(0,-42);c.rotate(m.angle);c.scale(m.sx,m.sy);c.translate(0,42);
  }
  c.drawImage(b.image,-b.anchorX*scale,(portrait?0:30)-sheet.floor*b.sh/362*scale,b.sw*scale,b.sh*scale);
+ // Os rastros acompanham a mesma rotação e deslocamento do tronco e das espadas.
+ if(attackPose)drawMatheusSlash(c,p.attack,attackPose);
  c.restore();return true;
 }
 const keys=new Set(),pressed=new Set(),bindings=[['KeyA','KeyD','KeyW','KeyS','Mouse0','Mouse2','ShiftLeft','Space'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyK','KeyL','Semicolon','ShiftRight']];
@@ -961,41 +963,50 @@ function drawMatheusSlash(c,a,pose){
  if(!pose||pose.stage==='windup')return;
  const heavy=a.kind==='heavy',air=a.air;
  const fade=pose.stage==='active'
-  ? .72+.28*Math.sin(Math.PI*pose.progress)
-  : clamp(1-pose.progress/.18,0,1);
+  ? .62+.24*Math.sin(Math.PI*pose.progress)
+  : clamp(1-pose.progress/.16,0,1);
  if(fade<=.02)return;
- const drift=pose.stage==='active'?lerp(-4,7,pose.progress):7;
+ const drift=pose.stage==='active'?lerp(-2,4,pose.progress):4;
  let cuts;
  if(a.dir==='neutral'||a.dir==='recovery'){
+  // Corte ascendente: os dois rastros partem das empunhaduras e sobem juntos.
   cuts=[
-   {s:[15,-20],q:[96,-68],e:[91,-126],w:heavy?3.4:2.5},
-   {s:[30,-33],q:[82,-78],e:[79,-113],w:heavy?1.8:1.25}
+   {s:[25,-43],q:[66,-88],e:[108,-126],w:heavy?2.5:1.8},
+   {s:[39,-32],q:[79,-76],e:[119,-109],w:heavy?1.55:1.1}
   ];
  }else if(a.dir==='down'||a.dir==='groundPound'){
+  // Corte descendente, acompanhando a inclinação das lâminas.
   cuts=[
-   {s:[16,-126],q:[104,-76],e:[117,-16],w:heavy?3.4:2.5},
-   {s:[32,-113],q:[86,-73],e:[101,-29],w:heavy?1.8:1.25}
+   {s:[25,-108],q:[69,-61],e:[113,-17],w:heavy?2.5:1.8},
+   {s:[39,-96],q:[83,-56],e:[119,-29],w:heavy?1.55:1.1}
+  ];
+ }else if(heavy){
+  // O golpe lateral forte cruza as duas espadas em X.
+  cuts=[
+   {s:[25,-79],q:[70,-56],e:[118,-34],w:2.6},
+   {s:[28,-27],q:[72,-51],e:[114,-77],w:1.65}
   ];
  }else{
+  // O golpe lateral leve segue as duas lâminas quase paralelas.
   cuts=[
-   {s:[16,-111],q:[91,-117],e:[121,-20],w:heavy?3.4:2.5},
-   {s:[31,-119],q:[82,-101],e:[105,-36],w:heavy?1.8:1.25}
+   {s:[24,-59],q:[73,-64],e:[121,-55],w:1.9},
+   {s:[26,-32],q:[74,-36],e:[118,-28],w:1.15}
   ];
  }
  c.save();
- c.globalAlpha*=fade*(air?.88:1);
+ c.globalAlpha*=fade*(air?.82:1);
  c.lineCap='round';c.lineJoin='round';
- c.shadowColor='#8deaff';c.shadowBlur=heavy?5:3;
+ c.shadowColor='#8deaff';c.shadowBlur=heavy?3:1.5;
  for(let i=0;i<cuts.length;i++){
-  const cut=cuts[i],ox=drift+(i?3:0),oy=air?-13:0;
+  const cut=cuts[i],ox=drift+(i?2:0),oy=air?-9:0;
   const sx=cut.s[0]+ox,sy=cut.s[1]+oy;
-  const qx=cut.q[0]+ox+pose.progress*2,qy=cut.q[1]+oy;
-  const ex=cut.e[0]+ox+pose.progress*5,ey=cut.e[1]+oy;
+  const qx=cut.q[0]+ox+pose.progress*1.5,qy=cut.q[1]+oy;
+  const ex=cut.e[0]+ox+pose.progress*3,ey=cut.e[1]+oy;
   const gradient=c.createLinearGradient(sx,sy,ex,ey);
   gradient.addColorStop(0,'rgba(108,213,247,0)');
-  gradient.addColorStop(.2,'rgba(142,231,255,.72)');
-  gradient.addColorStop(.55,'rgba(245,255,255,1)');
-  gradient.addColorStop(.82,'rgba(174,240,255,.82)');
+  gradient.addColorStop(.2,'rgba(142,231,255,.48)');
+  gradient.addColorStop(.5,'rgba(235,252,255,.9)');
+  gradient.addColorStop(.82,'rgba(174,240,255,.52)');
   gradient.addColorStop(1,'rgba(108,213,247,0)');
   c.strokeStyle=gradient;c.lineWidth=cut.w;
   c.beginPath();c.moveTo(sx,sy);c.quadraticCurveTo(qx,qy,ex,ey);c.stroke();
@@ -1022,9 +1033,7 @@ function drawFighter(c,p,portrait=false){
    path(c,[[-20,-39],[-12,-47],[14,-47],[24,-36],[20,-16],[10,-10],[-13,-11],[-23,-23]],main,outline,3);path(c,[[-18,-41],[15,-41],[22,-33],[18,-24],[-18,-24]],'#381f39',outline,2);path(c,[[-13,-34],[17,-35],[16,-28],[-12,-28]],pal.accent);line(c,-5,-44,10,-44,'#ffe1ad',3);round(c,-27,-32,8,16,3,pal.dark,outline,2);
   }
  }
- const slashPose=p.attack&&!portrait&&usesMatheus?matheusAttackPose(p):null;
- if(slashPose)drawMatheusSlash(c,p.attack,slashPose);
- else if(p.attack&&!portrait){let b=p.attack;if(b.t>=b.start-2&&b.t<b.start+b.active+4){let t=(b.t-b.start+2)/(b.active+6),rr=b.reach*.70,theta=b.dir==='neutral'?-Math.PI/2:b.dir==='down'?Math.PI/3:0;c.save();c.rotate(theta);c.globalAlpha=clamp(1-t*.55,.15,1);c.strokeStyle=pal.accent;c.lineWidth=b.kind==='light'?6:12;c.beginPath();c.arc(4,0,rr,-1.0+t*.7,1.0+t*.7);c.stroke();c.strokeStyle='#fff7dd';c.lineWidth=3;c.beginPath();c.arc(4,0,rr-2,-.75+t*.7,.75+t*.7);c.stroke();c.restore()}}
+ if(!usesMatheus&&p.attack&&!portrait){let b=p.attack;if(b.t>=b.start-2&&b.t<b.start+b.active+4){let t=(b.t-b.start+2)/(b.active+6),rr=b.reach*.70,theta=b.dir==='neutral'?-Math.PI/2:b.dir==='down'?Math.PI/3:0;c.save();c.rotate(theta);c.globalAlpha=clamp(1-t*.55,.15,1);c.strokeStyle=pal.accent;c.lineWidth=b.kind==='light'?6:12;c.beginPath();c.arc(4,0,rr,-1.0+t*.7,1.0+t*.7);c.stroke();c.strokeStyle='#fff7dd';c.lineWidth=3;c.beginPath();c.arc(4,0,rr-2,-.75+t*.7,.75+t*.7);c.stroke();c.restore()}}
  if(!portrait&&p.dodge){c.globalAlpha=.6;c.strokeStyle='#d9faff';c.lineWidth=3;c.beginPath();c.ellipse(0,-6,38,48,0,0,Math.PI*2);c.stroke()}
  c.restore()
 }
