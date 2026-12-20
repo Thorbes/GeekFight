@@ -14,14 +14,14 @@ const matheusSheets={
  idle:{src:'lutadores/Matheus/Armed_IdleWalk_V017.png',count:6,row:0,cycle:[0,1,2,3,4,5],height:118,bodyHeight:316,floor:339,anchors:[107,103,103,106,106,106]},
  walk:{src:'lutadores/Matheus/Armed_IdleWalk_V017.png',count:6,row:1,cycle:[0,1,2,3,4,5],height:118,bodyHeight:320,floor:342,anchors:[110,111,112,111,112,113]},
  run:{src:'lutadores/Matheus/Armed_Run_V017.png',count:12,cycle:[0,1,2,3,4,5,6,7,8,9,10,11],height:113,bodyHeight:322,floor:345,anchors:[130,133,131,132,136,136,131,133,131,131,132,132]},
- jump:{src:'lutadores/Matheus/Armed_Jump_V017.png',count:12,height:118,bodyHeight:306,floor:343,anchors:[124,126,130,129,131,139,141,132,125,124,123,124],paleBackground:true},
- jumpMoving:{src:'lutadores/Matheus/Armed_JumpMoving_V017.png',count:12,height:118,bodyHeight:294,floor:344,anchors:[118,123,125,125,125,120,126,116,115,112,117,125],paleBackground:true},
+ jump:{src:'lutadores/Matheus/Armed_Jump_V017.png',count:12,height:118,bodyHeight:306,floor:343,anchors:[124,126,130,129,131,139,141,132,125,124,123,124],paleBackground:true,trimEdge:true},
+ jumpMoving:{src:'lutadores/Matheus/Armed_JumpMoving_V017.png',count:12,height:118,bodyHeight:294,floor:344,anchors:[118,123,125,125,125,120,126,116,115,112,117,125]},
  dashBrake:{src:'lutadores/Matheus/Armed_DashBrake_V017.png',count:12,height:118,bodyHeight:300,floor:342,anchors:[120,104,139,135,148,131,104,105,105,104,105,109],map:[0,1,1,5,5,5,9,9,9,10,10,11]},
  // Seis ataques de chão e duas sequências adicionais para as ações aéreas já existentes.
  attackNeutral:{src:'lutadores/Matheus/Attack_Up_V018.png',count:12,height:118,bodyHeight:293,floor:343,absoluteAnchors:[132,508,858,1230,1583,1936,133,501,868,1210,1574,1938]},
  attackSide:{src:'lutadores/Matheus/Attack_Side_V018.png',count:12,height:118,bodyHeight:315,floor:341,absoluteAnchors:[115,494,838,1200,1584,1933,116,534,845,1216,1601,1934],connected:true},
  attackDown:{src:'lutadores/Matheus/Attack_Down_V018.png',count:12,height:118,bodyHeight:316,floor:336,absoluteAnchors:[118,482,844,1214,1565,1929,118,495,826,1189,1559,1930],cuts:[[0,362,724,1086,1448,1810,2172],[0,362,695,1028,1409,1809,2172]]},
- attackAir:{src:'lutadores/Matheus/Attack_Air_V018.png',count:12,height:107,bodyHeight:280,floor:344,absoluteAnchors:[143,513,882,1247,1604,1955,146,508,859,1208,1565,1951],airBackground:true}
+ attackAir:{src:'lutadores/Matheus/Attack_Air_V018.png',count:12,height:107,bodyHeight:280,floor:344,absoluteAnchors:[143,513,882,1247,1604,1955,146,508,859,1208,1565,1951],airBackground:true,trimEdge:true}
 
 };
 // O golpe lateral tem espadas que ultrapassam a célula nominal.
@@ -113,6 +113,22 @@ function extractArmedMatheus(image,sheet){
    }
   }else{
    for(let k=3;k<data.length;k+=4)data[k]=clamp((data[k]-100)*255/135,0,255);
+  }
+  if(sheet.trimEdge){
+   // As folhas de salto foram exportadas com um contorno branco tipo adesivo.
+   // Remove só a primeira camada externa do recorte, preservando os detalhes internos.
+   const edge=new Uint8Array(size);
+   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const p=y*w+x;if(data[p*4+3]===0)continue;
+    let border=false;
+    for(let dy=-1;dy<=1&&!border;dy++)for(let dx=-1;dx<=1;dx++){
+     if(dx===0&&dy===0)continue;
+     const nx=x+dx,ny=y+dy;
+     if(nx<0||ny<0||nx>=w||ny>=h||data[(ny*w+nx)*4+3]===0){border=true;break}
+    }
+    if(border)edge[p]=1;
+   }
+   for(let p=0;p<size;p++)if(edge[p])data[p*4+3]=0;
   }
   c.putImageData(pixels,0,0);
   const anchorX=sheet.absoluteAnchors?sheet.absoluteAnchors[n]-left:sheet.anchors[n]*w/362;
@@ -255,7 +271,7 @@ function drawMatheus(c,p,portrait=false){
   index=a.mode==='jump'?jumpFrame(p,a):a.landing>a.landingTotal*.45?10:11;
  }else if(a.brakeAge!=null&&matheusSheets.dashBrake.ready){
   sheet=matheusSheets.dashBrake;index=6+Math.min(5,a.brakeAge);
- }else if(a.mode==='idle'){const idleFlow=[0,1,2,3,4,5,4,3,2,1];index=idleFlow[Math.floor(a.time/11)%idleFlow.length];}
+ }else if(a.mode==='idle'){const idleFlow=[0,1,2,3,4,5,4,3,2,1];index=idleFlow[Math.floor(a.time/9)%idleFlow.length];}
  else if(sheet.cycle)index=sheet.cycle[Math.floor(a.phase*sheet.cycle.length)%sheet.cycle.length];
  if(!sheet.ready||!sheet.frames[index]){
   sheet=matheusSheets.idle;index=0;
@@ -264,7 +280,7 @@ function drawMatheus(c,p,portrait=false){
  const b=sheet.frames[index],scale=(portrait?64:sheet.height)/(sheet.bodyHeight*b.sh/362);
  const motion=!portrait&&attackPose?matheusAttackMotion(p.attack):null;
  const idleT=!portrait&&!attackPose&&a.mode==='idle'?a.time/60:0;
- const idleMotion=idleT?{x:Math.sin(idleT*1.7)*.55,y:Math.sin(idleT*2.1)*.75,angle:Math.sin(idleT*1.7)*.012,scale:1+Math.sin(idleT*2.1)*.002}:null;
+ const idleMotion=idleT?{x:Math.sin(idleT*1.8)*.8,y:Math.sin(idleT*2.25)*.9,angle:Math.sin(idleT*1.8)*.034,scale:1+Math.sin(idleT*2.25)*.003}:null;
  c.save();
  if(!portrait&&sheet===matheusSheets.dashBrake&&a.dashFrame==null&&a.brakeFacing&&a.brakeFacing!==p.facing)c.scale(-1,1);
  if(motion||idleMotion){
