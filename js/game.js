@@ -491,6 +491,21 @@ function menuPage(title,sub,items,hint='',screen='sub'){
   const arrow=document.createElement('span');arrow.className='menu-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='›';
   b.append(icon,copy,arrow);b.onclick=()=>{audio('jump');action()};$('modeButtons').append(b)
  });
+ $('modal').querySelector('.home-showcase')?.remove();
+ if(screen==='home'){
+  const showcase=document.createElement('section');showcase.className='home-showcase';showcase.setAttribute('aria-label','Destaques');
+  const cards=[['MATHEUS','Lutador em destaque',0],['DENIBOY','Lutador em destaque',4],['TREINO','Arena de prática',-1]];
+  for(const [name,caption,id] of cards){
+   const card=document.createElement('button');card.type='button';card.className='showcase-card';
+   const art=document.createElement('canvas');art.width=400;art.height=250;art.dataset.showcase=String(id);art.setAttribute('aria-hidden','true');
+   const label=document.createElement('span');label.className='showcase-label';
+   const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=caption;
+   label.append(title,sub);card.append(art,label);
+   card.onclick=()=>{audio('jump');if(id<0)trainingMenu();else{selectCharacters('cpu');selectedFighters[0]=id;characterSelectPage()}};
+   showcase.append(card);
+  }
+  $('modal').append(showcase);
+ }
  $('pause').textContent='Pausar';keys.clear();pressed.clear();decorateModes();
 }
 const backItem=()=>['Voltar','',openMenu,{icon:'←',back:true}];
@@ -642,7 +657,21 @@ function paintPreview(c,id,portrait=false,time=0,index=0){
  g.translate(w/2,portrait?h*.82:h-19-30*z);g.scale(z,z);
  drawFighter(g,{i:index,fighterId:id,x:0,y:0,facing:1,ground:true,vx:0,health:1000,visualAnim:{mode:'idle',phase:0,time:time,air:0}},portrait);g.restore();
 }
+function paintHomeShowcase(){
+ document.querySelectorAll('[data-showcase]').forEach(c=>{
+  const g=c.getContext('2d'),id=Number(c.dataset.showcase);g.clearRect(0,0,c.width,c.height);
+  const ids=id<0?[0,4]:[id];
+  ids.forEach((fid,i)=>{
+   g.save();const z=id<0?1.65:2.15;
+   g.translate(id<0?c.width*(i+1)/3:c.width*.5,235-30*z);
+   g.scale(z,z);
+   drawFighter(g,{i,fighterId:fid,x:0,y:0,facing:i?-1:1,ground:true,vx:0,health:1000,visualAnim:{mode:'idle',phase:0,time:Math.floor(performance.now()/16),air:0}},false);
+   g.restore();
+  });
+ });
+}
 function paintMenuPreviews(){
+ paintHomeShowcase();
  document.querySelectorAll('[data-preview]').forEach(c=>paintPreview(c,Number(c.dataset.preview),c.dataset.portrait==='1',Math.floor(performance.now()/16),Number(c.dataset.slot||0)));
  document.querySelectorAll('[data-mode-art]').forEach(c=>{
   const ids=c.dataset.modeArt.split(',').map(Number),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);
@@ -681,6 +710,7 @@ function selectCharacters(m){
  selectedMode=m;selectedFighters=[0,1];selectingPlayer=0;characterSelectPage();
 }
 function characterSelectPage(){
+ $('modal').querySelector('.home-showcase')?.remove();
  state='menu';syncLab();$('overlay').dataset.screen='select';$('overlay').hidden=false;menuBackAction=selectionBack;
  $('modalTitle').textContent='Escolha os lutadores';$('modalSub').hidden=false;$('modalSub').textContent='Clique no participante e depois no retrato do lutador.';
  $('modalHint').hidden=true;$('modeButtons').innerHTML='';
