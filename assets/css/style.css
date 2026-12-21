@@ -199,3 +199,75 @@ body:has(#overlay:not([hidden]))>header{display:none}
 
 /* O HUD de combate é desenhado no canvas junto à arena. */
 #hud{display:none}
+
+/* Menus e carregamento em preto e roxo */
+#overlay[data-screen]{
+ background:#09070f;isolation:isolate;overflow:auto;
+ --cyan:#a870ff;--accent:#a870ff;
+ padding:clamp(20px,5vw,76px);align-items:safe center
+}
+#overlay[data-screen]::before{
+ content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+ background:url('../Menu_Matheus_V014.png') right center/cover no-repeat;
+ filter:grayscale(1) sepia(1) hue-rotate(218deg) saturate(1.7);opacity:.65
+}
+#overlay[data-screen]::after{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(90deg,#09070f 0%,#100b19f5 38%,#190d2b80 68%,#12091f38 100%)
+}
+#overlay[data-screen] .modal.main-menu{width:min(650px,100%);max-width:min(52vw,650px)}
+#overlay .menu-brand,.loading-logo{
+ font-family:Impact,'Arial Black',system-ui,sans-serif;font-style:italic;font-weight:1000;
+ color:#eeeaf7;letter-spacing:-.065em;text-shadow:0 5px #342047,0 8px 22px #0008
+}
+#overlay .menu-brand span,.loading-logo span{color:#ad75ff}
+#overlay[data-screen="home"] .menu-brand{font-size:clamp(52px,7.5vw,108px);margin-bottom:28px}
+#overlay .modal h1{color:#f5efff;font-weight:900;text-transform:uppercase;letter-spacing:-.025em}
+#overlay .mode-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#overlay .mode-buttons .menu-card{
+ min-height:78px;border:1px solid #594071;border-radius:7px;
+ background:linear-gradient(115deg,#251633f2,#130d1ef5);
+ color:#f2eafb;box-shadow:0 4px #08050d99;padding:12px 14px
+}
+#overlay .mode-buttons .menu-card.featured{
+ grid-column:1/-1;min-height:90px;border-color:#ba8aff;
+ background:linear-gradient(105deg,#793bc3,#41206c 78%);
+ box-shadow:inset 5px 0 #c69bff,0 5px #230e3c
+}
+#overlay .mode-buttons .menu-card:hover,#overlay .mode-buttons .menu-card:focus-visible{
+ border-color:#d4b8ff;background:linear-gradient(110deg,#57308a,#2b1749);
+ box-shadow:0 0 0 2px #a16af777;transform:translateY(-2px);outline:none
+}
+#overlay .menu-card .menu-icon,#overlay .menu-card.pending .menu-icon{
+ background:#38204e;color:#d5b4ff;border:1px solid #8055aa;border-radius:8px
+}
+#overlay .menu-card.featured .menu-icon{background:#35145699;color:white;border-color:#d4b8ff}
+#overlay .menu-card .menu-title{color:#f7f1ff;font-weight:950;text-transform:uppercase}
+#overlay .menu-card small,#overlay .menu-card.pending small{color:#c5b4dc}
+#overlay .menu-card .menu-arrow{color:#bd95ff}
+#overlay .menu-footer,#overlay .nav-hint{color:#c4b2d9}
+#overlay .menu-footer button,#overlay .nav-hint{
+ background:#170e22;border:1px solid #503764;color:#ddd0ef
+}
+.loading:not(.match-loading),.loading.match-loading{
+ background:radial-gradient(ellipse at center,#30203f 0%,#130d1c 52%,#09070f 100%)
+}
+.loading:not(.match-loading){gap:24px}
+.loading .loading-logo{font-size:clamp(48px,10vw,140px)}
+.loading-track{background:#2b1a3e}
+.loading-track i,.match-loading .loading-track i{background:linear-gradient(90deg,#7138be,#c497ff)}
+.loading>span,.match-heading small{color:#c3addd}
+.match-heading,.match-loading .match-tip{background:#140c20;border-color:#7549a5}
+.match-loading .match-tip:before{color:#c497ff}
+.match-fighter{background:linear-gradient(180deg,#39224f,#110b19);border-color:#7951a1}
+@media(max-width:850px){
+ #overlay[data-screen] .modal.main-menu{max-width:min(72vw,650px)}
+ #overlay[data-screen]::after{background:linear-gradient(90deg,#09070ff5,#160c23d9 62%,#12091f70)}
+}
+@media(max-width:620px){
+ #overlay[data-screen]{padding:18px}
+ #overlay[data-screen] .modal.main-menu{width:100%;max-width:none}
+ #overlay[data-screen="home"] .menu-brand{font-size:clamp(39px,10vw,66px);margin-bottom:15px}
+ #overlay .mode-buttons .menu-card{padding:9px;gap:7px;min-height:65px}
+ #overlay .mode-buttons .menu-card.featured{min-height:72px}
+}
