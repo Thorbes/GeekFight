@@ -633,6 +633,9 @@ function drawDeniBoy(c,p,portrait=false){
  const h=portrait?54:68,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
  const pose=deniBoyWeaponPose(p,portrait),baseY=portrait?-55:-42;
  c.save();
+ // Mesma altura visual de Matheus, com os pés apoiados na mesma linha.
+ if(portrait){c.scale(64/54,64/54)}
+ else{c.translate(0,30);c.scale(118/68,118/68);c.translate(0,-26)}
  c.globalAlpha=p.flash&&frame%4<2?.72:1;
  c.translate(pose.bodyX,pose.bodyY);c.translate(0,-24);c.rotate(pose.bodyAngle);c.translate(0,24);
  c.drawImage(deniBoyArt,-w/2,baseY,w,h);
@@ -653,7 +656,7 @@ function paintPreview(c,id,portrait=false,time=0,index=0){
   g.strokeStyle=palette[id].accent;g.lineWidth=2;g.stroke();
   g.fillStyle='#214653';g.beginPath();g.ellipse(w/2,h-19,w*.30,5,0,0,Math.PI*2);g.fill();
  }
- const z=portrait?.9:id===0?1.22:1.65;
+ const z=portrait?.9:(id===0||id===4)?1.22:1.65;
  g.translate(w/2,portrait?h*.82:h-19-30*z);g.scale(z,z);
  drawFighter(g,{i:index,fighterId:id,x:0,y:0,facing:1,ground:true,vx:0,health:1000,visualAnim:{mode:'idle',phase:0,time:time,air:0}},portrait);g.restore();
 }
