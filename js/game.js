@@ -1017,59 +1017,7 @@ function executeFinisher(){
  shake=24;audio('ko');showToast('FINALIZAÇÃO · '+fighterPalette(a).name,120);
 }
 function lifeBarColor(ratio){const t=1-clamp(ratio,0,1),stops=[[0,[117,232,165]],[.5,[255,190,74]],[1,[232,66,72]]];let a=stops[0],b=stops[1];if(t>.5){a=stops[1];b=stops[2]}const local=clamp((t-a[0])/(b[0]-a[0]),0,1);return 'rgb('+a[1].map((v,i)=>Math.round(lerp(v,b[1][i],local))).join(',')+')'}
-// HUD de duelo com a identidade visual de GeekRace.
-function drawFightHUD(c){
- if(state!=='playing'||players.length<2)return;
- const shape=(x,y,w,h,slant,fill,stroke,lw=2)=>{
-  c.beginPath();c.moveTo(x+slant,y);c.lineTo(x+w,y);c.lineTo(x+w-slant,y+h);c.lineTo(x,y+h);c.closePath();
-  if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw;c.stroke()}
- };
- c.save();c.textBaseline='middle';
- const side=(p,right)=>{
-  const x=25,y=24,w=470,h=90,accent=right?'#c18aff':'#9955ed';
-  c.save();if(right){c.translate(W,0);c.scale(-1,1)}
-  shape(x+5,y+7,w,h,16,'#08050dcc',null);
-  shape(x,y,w,h,16,'#160e23','#ffffff',3);
-  const g=c.createLinearGradient(x,y,x+w,y+h);
-  g.addColorStop(0,right?'#a66af2':'#773bd2');g.addColorStop(1,right?'#6031a2':'#51238c');
-  shape(x+4,y+4,85,h-8,13,g,null);
-  shape(x+95,y+7,w-108,4,2,accent,null);
-  shape(x+96,y+43,w-111,31,8,'#09060f','#c8a5ff',2);
-  const ratio=clamp(p.health/1000,0,1);
-  if(ratio>0){
-   c.save();c.beginPath();c.rect(x+99,y+46,(w-118)*ratio,25);c.clip();
-   const hp=c.createLinearGradient(0,y+46,0,y+71);
-   hp.addColorStop(0,'#e4d1ff');hp.addColorStop(.18,accent);hp.addColorStop(1,right?'#8144c5':'#6630b2');
-   shape(x+99,y+46,w-118,25,7,hp,null);c.restore();
-  }
-  c.restore();
-  const px=right?W-x-47:x+47;
-  c.save();c.beginPath();c.arc(px,y+45,29,0,Math.PI*2);c.clip();
-  c.fillStyle='#170e24';c.fillRect(px-30,y+15,60,60);
-  c.translate(px,y+59);c.scale(1.17,1.17);drawFighter(c,{...p,x:0,y:0,facing:right?-1:1,dodge:0,stun:0},true);c.restore();
-  const tx=right?W-x-100:x+100;
-  c.textAlign=right?'right':'left';c.fillStyle='#fff';c.font='italic 1000 26px system-ui';
-  c.fillText(fighterShortName(p),tx,y+27,320);
-  c.textAlign=right?'left':'right';c.fillStyle=accent;c.font='italic 900 16px system-ui';
-  c.fillText(right?(mode==='cpu'?'CPU':'P2'):'P1',right?W-x-w+19:x+w-19,y+27);
-  c.textAlign=right?'left':'right';c.fillStyle='#fff';c.font='900 15px system-ui';
-  c.fillText(Math.ceil(clamp(p.health/1000,0,1)*100)+'%',right?W-x-w+22:x+w-22,y+59);
-  for(let n=0;n<(mode==='training'?0:roundsInMatch());n++){
-   const xx=right?W-x-13-n*22:x+13+n*22,yy=y+h+15;
-   c.beginPath();c.moveTo(xx,yy-7);c.lineTo(xx+7,yy);c.lineTo(xx,yy+7);c.lineTo(xx-7,yy);c.closePath();
-   c.fillStyle=n<(roundWins[p.i]||0)?accent:'#32144f';c.fill();c.strokeStyle='#fff';c.lineWidth=2;c.stroke();
-  }
- };
- side(players[0],false);side(players[1],true);
- shape(W/2-72,29,144,76,13,'#08050dcc',null);
- shape(W/2-72,22,144,76,13,'#773bd2','#fff',3);
- shape(W/2-62,27,124,64,10,'#100a19',null);
- c.textAlign='center';c.fillStyle='#c18aff';c.font='italic 900 15px system-ui';
- c.fillText(mode==='training'?'MODO':'ROUND',W/2,43);
- c.fillStyle='#fff';c.font='italic 1000 32px system-ui';
- c.fillText(mode==='training'?'TREINO':String(roundNumber),W/2,70);
- c.restore();
-}
+function drawFightHUD(c){if(state!=='playing'||mode==='training')return;c.save();const barW=Math.min(450,W*.35),barH=25,y=34,leftX=70,rightX=W-70-barW;const drawBar=(p,x,reverse)=>{const pal=fighterPalette(p);c.save();c.shadowColor='#000';c.shadowBlur=13;round(c,x,y,barW,barH,7,'#101521ef','#d9e5f5aa',2);c.shadowBlur=0;const fillW=barW*clamp(p.health/1000,0,1);round(c,reverse?x+barW-fillW:x,y,fillW,barH,6,p.awakened?pal.accent:lifeBarColor(p.health/1000),null);c.fillStyle='#fff';c.font='900 15px system-ui';c.textAlign=reverse?'right':'left';c.fillText(fighterShortName(p),x+(reverse?barW-4:4),y-9);for(let n=0;n<roundsInMatch();n++)circle(c,x+(reverse?barW-8-n*19:8+n*19),y+barH+14,5,n<roundWins[p.i]?pal.accent:'#ffffff35',null);c.restore()};drawBar(players[0],leftX,false);drawBar(players[1],rightX,true);c.textAlign='center';c.fillStyle='#fff';c.font='1000 20px system-ui';c.fillText('ROUND '+roundNumber,W/2,53);c.restore()}
 function drawFinisherAction(c){
  const f=finisherAction;if(!f)return;
  const t=clamp(f.time/f.duration,0,1),fade=clamp(Math.sin(Math.PI*t)*1.25,0,1);
