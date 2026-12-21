@@ -639,22 +639,13 @@ function getDeniSheet(key){
   const src=window.deniSheets?.[key];if(!src)return;
   const image=new Image();
   image.onload=()=>{
-   const cols=6,rows=key==='hit'?1:2,w=image.naturalWidth,h=image.naturalHeight;
-   const cellW=w/cols,cellH=h/rows;
-   const temp=document.createElement('canvas');temp.width=w;temp.height=h;
-   const ctx=temp.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
-   const rgba=ctx.getImageData(0,0,w,h).data,frames=[];
-   for(let i=0;i<cols*rows;i++){
-    const x0=Math.round(i%cols*cellW),x1=Math.round((i%cols+1)*cellW);
-    const y0=Math.round(Math.floor(i/cols)*cellH),y1=Math.round((Math.floor(i/cols)+1)*cellH);
-    let top=y1,bottom=y0;
-    for(let y=y0;y<y1;y++)for(let x=x0+2;x<x1-2;x++){
-     if(rgba[(y*w+x)*4+3]>110){top=Math.min(top,y);bottom=Math.max(bottom,y)}
-    }
-    frames.push({x:x0,y:y0,w:x1-x0,h:y1-y0,bottom:bottom>=top?bottom+1:y1,height:bottom>=top?bottom-top+1:y1-y0});
+   // Folhas normalizadas com origem e chão fixos.
+   const rows=key==='hit'?1:2,frames=[];
+   for(let i=0;i<6*rows;i++){
+    const x=i%6*272,y=Math.floor(i/6)*400;
+    frames.push({x,y,w:272,h:400,bottom:y+388});
    }
-   const heights=frames.map(f=>f.height).sort((a,b)=>a-b);
-   entry.scale=118/heights[Math.floor(heights.length/2)];entry.image=image;entry.frames=frames;
+   entry.scale=118/352;entry.image=image;entry.frames=frames;
   };
   image.src=src;
  };
@@ -673,13 +664,13 @@ function updateDeniAnimation(p){
  p.deniState=next;p.deniWasGround=p.ground;
 }
 function drawDeniSheet(c,p){
- const key=p.deniState||'idle';if(key==='attack')return false;
- const sheet=getDeniSheet(key);if(!sheet.frames)return false;
+ const state=p.deniState||'idle',key=state==='attack'?'idle':state;
+ let sheet=getDeniSheet(key);if(!sheet.frames){sheet=getDeniSheet('idle');if(!sheet.frames)return false;}
  const count=sheet.frames.length,age=p.deniAge||0;
  let idx;
  if(key==='walk'||key==='run')idx=Math.floor(((p.run||0)/(Math.PI*2)%1)*count)%count;
  else if(key==='idle')idx=Math.floor(frame/7)%count;
- else if(key==='jump'||key==='jumpMoving')idx=clamp(Math.floor(age/3),0,count-1);
+ else if(key==='jump'||key==='jumpMoving')idx=age<2?3:(p.vy||0)<-7?4:(p.vy||0)<-2?5:(p.vy||0)<3?7:(p.vy||0)<8?8:9;
  else if(key==='dash'||key==='dodge')idx=clamp(Math.floor(age/2),0,count-1);
  else if(key==='landing')idx=clamp(Math.floor(age/2),0,count-1);
  else idx=clamp(Math.floor(age/3),0,count-1);
