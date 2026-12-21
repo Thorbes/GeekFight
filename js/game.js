@@ -189,6 +189,14 @@ function updateMatheusAnimation(p){
  }else a.brakeAge=null;
  a.lastDash=p.dash;a.lastSpeed=speed;
  a.lastVy=p.vy;
+ // Suavização visual independente da física, com apoio dos pés no chão.
+ const targetLean=p.ground?clamp((p.vx||0)*(p.facing||1)*.018,-.20,.20):clamp(-(p.vy||0)*.005,-.09,.09);
+ a.lean=(a.lean||0)+(targetLean-(a.lean||0))*.18;
+ const targetStride=p.ground&&!p.attack&&!p.dodge?clamp(speed/6,0,1):0;
+ a.stride=(a.stride||0)+(targetStride-(a.stride||0))*.22;
+ if(!p.ground){a.landSquash=0;a.lastAirVy=p.vy||0;}
+ else if(wasAir)a.landSquash=clamp(Math.abs(a.lastAirVy||0)/18,.25,1);
+ else a.landSquash=(a.landSquash||0)*.76;
 }
 // Impulso, subida, ápice, queda e contato usam a velocidade física existente.
 function jumpFrame(p,a){
@@ -282,6 +290,17 @@ function drawMatheus(c,p,portrait=false){
  const idleT=!portrait&&!attackPose&&a.mode==='idle'?a.time/60:0;
  const idleMotion=idleT?{x:Math.sin(idleT*1.8)*.8,y:Math.sin(idleT*2.25)*.9,angle:Math.sin(idleT*1.8)*.034,scale:1+Math.sin(idleT*2.25)*.003}:null;
  c.save();
+ if(!portrait){
+  const stride=a.stride||0,cycle=(a.phase||0)*Math.PI*2;
+  const bob= Math.sin(cycle*2)*1.5*stride;
+  const sway=Math.sin(cycle)*.035*stride;
+  const squash=clamp(a.landSquash||0,0,1)*.12;
+  // Gira em torno dos pés para manter o contato visual com o piso.
+  c.translate(0,30+bob);
+  c.rotate((a.lean||0)+sway);
+  c.scale(1+squash*.45,1-squash);
+  c.translate(0,-30);
+ }
  if(!portrait&&sheet===matheusSheets.dashBrake&&a.dashFrame==null&&a.brakeFacing&&a.brakeFacing!==p.facing)c.scale(-1,1);
  if(motion||idleMotion){
   // O pivô fica no centro do tronco; as espadas acompanham o corpo sem deslizar os pés.
