@@ -271,3 +271,85 @@ body:has(#overlay:not([hidden]))>header{display:none}
  #overlay .mode-buttons .menu-card{padding:9px;gap:7px;min-height:65px}
  #overlay .mode-buttons .menu-card.featured{min-height:72px}
 }
+
+/* Menu principal com navegação vertical e vitrine */
+#overlay[data-screen="home"]{
+ justify-content:center;align-items:safe center;padding:clamp(12px,3vw,44px);
+ background:radial-gradient(ellipse at 50% 100%,#30204e,#100b1b 55%,#08060e)
+}
+#overlay[data-screen="home"]::before{
+ background-image:radial-gradient(1px 1px at 20% 30%,#b99be9 95%,transparent),radial-gradient(1px 1px at 70% 65%,#a78bd4 95%,transparent);
+ background-size:71px 83px,109px 97px;filter:none;opacity:.36
+}
+#overlay[data-screen="home"]::after{background:linear-gradient(0deg,#4b20955c,transparent 35%)}
+#overlay[data-screen="home"] .modal.main-menu{
+ width:min(940px,94%);max-width:940px;display:grid;
+ grid-template-columns:minmax(155px, .65fr) minmax(0,1.65fr);
+ gap:12px 16px;align-items:start;text-align:left
+}
+#overlay[data-screen="home"] .menu-brand{
+ grid-column:1/-1;text-align:center;justify-self:center;
+ font-family:Impact,'Arial Black',system-ui,sans-serif;
+ font-size:clamp(38px,6.1vw,88px);line-height:.95;
+ margin:0 0 9px;letter-spacing:-.055em;transform:skew(-5deg);
+ text-shadow:0 4px #44205e,0 7px 20px #0009
+}
+#overlay[data-screen="home"] #modalTitle,
+#overlay[data-screen="home"] #modalSub,
+#overlay[data-screen="home"] #modalHint{display:none}
+#overlay[data-screen="home"] .mode-buttons{
+ grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:5px;min-width:0
+}
+#overlay[data-screen="home"] .mode-buttons .menu-card{
+ width:100%;min-height:clamp(34px,6vh,58px);padding:7px 12px;
+ border:1px solid #53376d;border-radius:4px;background:linear-gradient(110deg,#281641,#130c22);
+ box-shadow:inset 0 1px #74529455;gap:5px
+}
+#overlay[data-screen="home"] .menu-card .menu-icon,
+#overlay[data-screen="home"] .menu-card small{display:none}
+#overlay[data-screen="home"] .menu-card .menu-title{
+ font-family:Impact,'Arial Black',system-ui,sans-serif;font-size:clamp(13px,1.65vw,23px);
+ font-weight:900;line-height:1.1;color:#f2eaff;text-transform:uppercase;letter-spacing:.01em
+}
+#overlay[data-screen="home"] .menu-card.featured,
+#overlay[data-screen="home"] .menu-card:hover,
+#overlay[data-screen="home"] .menu-card:focus-visible{
+ background:linear-gradient(110deg,#61359a,#321653);border-color:#ac77ec;transform:none;
+ box-shadow:inset 3px 0 #bd8cff
+}
+#overlay[data-screen="home"] .menu-arrow{margin-left:auto;display:block;color:#be92f7}
+.home-showcase{grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+#overlay .home-showcase .showcase-card{
+ position:relative;display:block;overflow:hidden;min-width:0;height:clamp(110px,22vh,220px);
+ border:1px solid #9060bf;border-radius:5px;padding:0;text-align:left;
+ background:radial-gradient(ellipse at 55% 80%,#7c46bd,#321754 57%,#160c28);
+ box-shadow:0 3px #090511;transition:border-color .15s
+}
+#overlay .home-showcase .showcase-card:nth-child(2){background:radial-gradient(ellipse at 65% 80%,#6743a0,#2a1745 60%,#130b21)}
+#overlay .home-showcase .showcase-card:nth-child(3){
+ grid-column:1/-1;height:clamp(78px,14vh,145px);
+ background:linear-gradient(120deg,#341959,#171025 70%,#432367)
+}
+#overlay .home-showcase .showcase-card:hover,
+#overlay .home-showcase .showcase-card:focus-visible{border-color:#e2c9ff;transform:none;outline:2px solid #a66cff}
+.showcase-card canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.showcase-label{
+ position:absolute;bottom:0;left:0;right:0;display:flex;flex-direction:column;gap:1px;
+ padding:6px 9px;background:linear-gradient(0deg,#10091def,#160c2ad9);
+ color:#fff;line-height:1.1;border-top:1px solid #74529a
+}
+.showcase-label strong{font-family:Impact,'Arial Black',system-ui,sans-serif;font-style:italic;font-size:clamp(13px,1.65vw,23px);font-weight:900}
+.showcase-label small{font-size:clamp(8px,.9vw,12px);color:#cfb6ed;font-weight:700}
+#overlay[data-screen="home"] .menu-footer{grid-column:1/-1;margin:0;justify-content:space-between}
+#overlay[data-screen="home"] .home-showcase .showcase-card canvas{pointer-events:none}
+@media(max-width:620px){
+ #overlay[data-screen="home"] .modal.main-menu{width:100%;grid-template-columns:minmax(100px,.75fr) minmax(0,1.25fr);gap:8px}
+ #overlay[data-screen="home"] .menu-brand{font-size:clamp(30px,9vw,55px);margin:0 0 4px}
+ #overlay[data-screen="home"] .mode-buttons .menu-card{padding:5px 6px;min-height:36px}
+ #overlay[data-screen="home"] .menu-card .menu-title{font-size:11px}
+ #overlay[data-screen="home"] .menu-arrow{display:none}
+ .home-showcase{gap:4px}
+ #overlay .home-showcase .showcase-card{height:85px}
+ #overlay .home-showcase .showcase-card:nth-child(3){height:54px}
+ .showcase-label{padding:3px 4px}.showcase-label strong{font-size:11px}.showcase-label small{display:none}
+}
