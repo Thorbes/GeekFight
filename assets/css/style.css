@@ -353,3 +353,44 @@ body:has(#overlay:not([hidden]))>header{display:none}
  #overlay .home-showcase .showcase-card:nth-child(3){height:54px}
  .showcase-label{padding:3px 4px}.showcase-label strong{font-size:11px}.showcase-label small{display:none}
 }
+
+/* Escolha inicial e tela cheia */
+#display-choice{
+ position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:20px;
+ background:radial-gradient(ellipse at center,#302044,#110c1b 55%,#09070f);
+ color:#f2ebff
+}
+#display-choice[hidden]{display:none!important}
+.display-choice-panel{text-align:center;width:min(460px,100%)}
+.display-kicker{font:italic 900 clamp(32px,7vw,70px) Impact,'Arial Black',system-ui,sans-serif;letter-spacing:-.05em;color:#b17aff;text-shadow:0 4px #36204d}
+.display-choice-panel h1{font-size:clamp(20px,4vw,34px);margin:20px 0 4px;font-weight:950}
+.display-choice-panel p,.display-choice-panel small{color:#c4aedb;font-size:12px;font-weight:800;letter-spacing:.15em}
+.display-actions{display:grid;gap:10px;margin:22px 0}
+.display-actions button{
+ background:#1c122b;color:#eee3ff;border:2px solid #5c4078;border-radius:6px;
+ font:italic 900 22px system-ui,sans-serif;padding:14px 20px
+}
+.display-actions button.is-active,.display-actions button:focus-visible,.display-actions button:hover{
+ background:linear-gradient(110deg,#783bc5,#442173);border-color:#c79cff;
+ box-shadow:0 0 16px #8749d84d;outline:none;transform:none
+}
+html:fullscreen,html:fullscreen body{width:100%;height:100%;overflow:hidden;background:#09070f}
+html:fullscreen body>header{display:none}
+html:fullscreen .game-shell{
+ position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;
+ display:flex;flex-direction:column;overflow:hidden;background:#09070f
+}
+html:fullscreen .game-shell .game{
+ width:100%;height:100%;min-height:0;max-height:none;flex:1;aspect-ratio:auto;
+ border:0;border-radius:0;box-shadow:none;background:#09070f
+}
+html:fullscreen .game-shell canvas#arena{object-fit:contain}
+html:fullscreen .game-shell .bottom,html:fullscreen .game-shell .note{display:none}
+html:fullscreen #exitFull{
+ top:auto;left:auto;bottom:12px;right:12px;z-index:12;
+ background:#180e27e8;border-color:#79539d;color:#eee3ff;font-size:12px
+}
+@media(pointer:coarse){
+ html:fullscreen .game-shell .touch{flex-shrink:0;padding:8px}
+ html:fullscreen .game-shell:has(.overlay:not([hidden])) .touch{display:none}
+}
