@@ -196,3 +196,6 @@ body:has(#overlay:not([hidden]))>header{display:none}
 #hud{display:none!important}
 .round-choice{display:flex;flex-direction:column;gap:5px;min-width:130px;font-size:12px;color:#dce8f8}
 .round-choice select{background:#101d30;color:#fff;border:1px solid #66839e;border-radius:8px;padding:8px;font:inherit}
+
+/* O HUD de combate é desenhado no canvas junto à arena. */
+#hud{display:none}
