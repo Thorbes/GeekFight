@@ -570,12 +570,14 @@ function deniBoyWeaponPose(p,portrait=false){
  let trail=0,stage='guard',progress=0;
  if(a){
   const start=Math.max(1,a.start),active=Math.max(1,a.active),end=Math.max(1,a.end);
-  const thrust=a.dir==='neutral'||a.dir==='recovery';
+  const thrust=a.dir==='neutral';
+  const upward=a.dir==='recovery';
   const downward=a.dir==='down'||a.dir==='groundPound';
+  const downAngle=a.air?1.12:.46;
   if(a.t<a.start){
    stage='windup';progress=clamp(a.t/start,0,1);
    const pull=progress*progress*(3-2*progress);
-   weaponAngle=thrust?-.08:downward?.88:-.68;
+   weaponAngle=thrust?-.08:upward?-1.02:downward?downAngle:-.68;
    weaponX=thrust?-17*pull:-7*pull;weaponY=downward?-2:-1;
    bodyAngle=-.055*pull;bodyX=-1.8*pull;
   }else if(a.t<a.start+a.active){
@@ -584,18 +586,22 @@ function deniBoyWeaponPose(p,portrait=false){
    if(thrust){
     weaponAngle=lerp(-.08,.015,sweep);weaponX=lerp(-15,22,sweep);
     weaponY=lerp(-1,0,sweep);bodyAngle=-.09+sweep*.025;
+   }else if(upward){
+    weaponAngle=lerp(-1.02,-.82,sweep);weaponX=lerp(-5,9,sweep);
+    weaponY=lerp(-5,-12,sweep);bodyAngle=-.12;
    }else if(downward){
-    weaponAngle=lerp(.88,1.08,sweep);weaponX=lerp(-5,12,sweep);
-    weaponY=lerp(-1,10,sweep);bodyAngle=.07;
+    weaponAngle=lerp(downAngle,downAngle+.14,sweep);weaponX=lerp(-5,12,sweep);
+    weaponY=lerp(-1,a.air?12:4,sweep);bodyAngle=.07;
    }else{
-    weaponAngle=lerp(-.68,.72,sweep);weaponX=lerp(-7,7,sweep);
-    weaponY=lerp(-2,2,sweep);bodyAngle=-.055+sweep*.09;
+    const half=sweep<.53?sweep/.53:(sweep-.53)/.47;
+    weaponAngle=sweep<.53?lerp(-.68,.52,half):lerp(.52,-.28,half);
+    weaponX=lerp(-7,7,sweep);weaponY=lerp(-2,2,sweep);bodyAngle=-.055+sweep*.09;
    }
    bodyX=lerp(-1,3,sweep);trail=1;
   }else{
    stage='recovery';progress=clamp((a.t-a.start-a.active)/end,0,1);
    const settle=1-(progress*progress*(3-2*progress));
-   const target=thrust?-.08:downward?.88:-.08;
+   const target=thrust?-.08:upward?-1.02:downward?downAngle:-.08;
    weaponAngle=lerp(target,weaponAngle,settle);
    weaponX*=settle;weaponY*=settle;bodyAngle*=settle;bodyX*=settle;
    trail=.14*(1-progress);
@@ -878,9 +884,9 @@ fighterKits['TREM-BALA II']=fighterKit({damage:1.08,lightStartup:1,heavyStartup:
 fighterKits['DENIBOY']={
  ground:{
   light:{
-   neutral:combatMove(6,6,5,7,15,142,24,2.7,-4.2,19,12,17),
-   side:combatMove(5,8,7,9,18,148,48,4.4,-2.8,20,13,18),
-   down:combatMove(5,8,6,9,17,112,38,2.6,-5.8,22,14,18)
+   neutral:combatMove(6,6,5,4,15,142,24,2.7,-4.2,19,12,17),
+   side:combatMove(5,7,6,3,18,148,48,4.4,-2.8,30,13,18),
+   down:combatMove(5,8,6,3,17,112,38,2.6,-5.8,32,14,18)
   },
   heavy:{
    neutral:combatMove(11,13,5,13,23,160,30,5.8,-8.2,25,12,17),
