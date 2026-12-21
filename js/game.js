@@ -1026,26 +1026,26 @@ function drawFightHUD(c){
  };
  c.save();c.textBaseline='middle';
  const side=(p,right)=>{
-  const x=25,y=24,w=470,h=90,accent=right?'#ffb24d':'#ff59bd';
+  const x=25,y=24,w=470,h=90,accent=right?'#c18aff':'#9955ed';
   c.save();if(right){c.translate(W,0);c.scale(-1,1)}
-  shape(x+5,y+7,w,h,16,'#180a30cc',null);
-  shape(x,y,w,h,16,'#35165f','#ffffff',3);
+  shape(x+5,y+7,w,h,16,'#08050dcc',null);
+  shape(x,y,w,h,16,'#160e23','#ffffff',3);
   const g=c.createLinearGradient(x,y,x+w,y+h);
-  g.addColorStop(0,right?'#ffaf35':'#f34bab');g.addColorStop(1,right?'#c65d24':'#a62d89');
+  g.addColorStop(0,right?'#a66af2':'#773bd2');g.addColorStop(1,right?'#6031a2':'#51238c');
   shape(x+4,y+4,85,h-8,13,g,null);
   shape(x+95,y+7,w-108,4,2,accent,null);
-  shape(x+96,y+43,w-111,31,8,'#120923','#f6d5f5',2);
+  shape(x+96,y+43,w-111,31,8,'#09060f','#c8a5ff',2);
   const ratio=clamp(p.health/1000,0,1);
   if(ratio>0){
    c.save();c.beginPath();c.rect(x+99,y+46,(w-118)*ratio,25);c.clip();
    const hp=c.createLinearGradient(0,y+46,0,y+71);
-   hp.addColorStop(0,'#fff5dd');hp.addColorStop(.18,accent);hp.addColorStop(1,right?'#d16b23':'#c02c88');
+   hp.addColorStop(0,'#e4d1ff');hp.addColorStop(.18,accent);hp.addColorStop(1,right?'#8144c5':'#6630b2');
    shape(x+99,y+46,w-118,25,7,hp,null);c.restore();
   }
   c.restore();
   const px=right?W-x-47:x+47;
   c.save();c.beginPath();c.arc(px,y+45,29,0,Math.PI*2);c.clip();
-  c.fillStyle='#24133e';c.fillRect(px-30,y+15,60,60);
+  c.fillStyle='#170e24';c.fillRect(px-30,y+15,60,60);
   c.translate(px,y+59);c.scale(1.17,1.17);drawFighter(c,{...p,x:0,y:0,facing:right?-1:1,dodge:0,stun:0},true);c.restore();
   const tx=right?W-x-100:x+100;
   c.textAlign=right?'right':'left';c.fillStyle='#fff';c.font='italic 1000 26px system-ui';
@@ -1061,10 +1061,10 @@ function drawFightHUD(c){
   }
  };
  side(players[0],false);side(players[1],true);
- shape(W/2-72,29,144,76,13,'#1a0a30cc',null);
- shape(W/2-72,22,144,76,13,'#f34bab','#fff',3);
- shape(W/2-62,27,124,64,10,'#28134c',null);
- c.textAlign='center';c.fillStyle='#ff9cda';c.font='italic 900 15px system-ui';
+ shape(W/2-72,29,144,76,13,'#08050dcc',null);
+ shape(W/2-72,22,144,76,13,'#773bd2','#fff',3);
+ shape(W/2-62,27,124,64,10,'#100a19',null);
+ c.textAlign='center';c.fillStyle='#c18aff';c.font='italic 900 15px system-ui';
  c.fillText(mode==='training'?'MODO':'ROUND',W/2,43);
  c.fillStyle='#fff';c.font='italic 1000 32px system-ui';
  c.fillText(mode==='training'?'TREINO':String(roundNumber),W/2,70);
