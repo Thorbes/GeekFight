@@ -1265,8 +1265,48 @@ function draw(dt){
 players=[makePlayer(0),makePlayer(1)];buildHUD();updateHUD();openMenu();setTimeout(()=>$('loading').hidden=true,1350);
 
 let last=performance.now(),acc=0,lastPreviewPaint=0;function loop(now){let dt=Math.min(100,now-last);last=now;acc+=dt;let steps=0;while(acc>=1000/60&&steps<6){const frozen=mode==='training'&&state==='playing'&&lab.frozen;if(!frozen||lab.steps>0){if(frozen)lab.steps--;const inHitStop=state==='playing'&&hitStop>0;frame++;physics();if(!inHitStop)pressed.clear();}acc-=1000/60;steps++;}draw(dt);if(state==='menu'&&now-lastPreviewPaint>80){lastPreviewPaint=now;paintMenuPreviews();}requestAnimationFrame(loop)}requestAnimationFrame(loop);
-const supported=new Set(bindings.flat());window.addEventListener('keydown',e=>{if(mode==='training'&&!e.repeat&&(e.code==='F7'||e.code==='F8')){e.preventDefault();e.code==='F7'?toggleLabFreeze():stepLab();return;}if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&e.code!=='Escape')return;if(supported.has(e.code)||e.code==='Escape'||e.code==='Space'){if(!/BUTTON|SELECT/.test(document.activeElement.tagName))e.preventDefault()}if(e.code==='KeyF'&&!e.repeat){e.preventDefault();toggleFullscreen();return}if(e.code==='Escape'&&!e.repeat){if($('shell').classList.contains('immersive')){toggleFullscreen();return}if(state==='menu'&&menuBackAction){menuBackAction();return}pause();return}if(supported.has(e.code)){if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
+const supported=new Set(bindings.flat());window.addEventListener('keydown',e=>{if(mode==='training'&&!e.repeat&&(e.code==='F7'||e.code==='F8')){e.preventDefault();e.code==='F7'?toggleLabFreeze():stepLab();return;}if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName||'')&&e.code!=='Escape')return;if(supported.has(e.code)||e.code==='Escape'||e.code==='Space'){if(!/BUTTON|SELECT/.test(document.activeElement.tagName))e.preventDefault()}if(e.code==='KeyF'&&!e.repeat){e.preventDefault();toggleFullscreen();return}if(e.code==='Escape'&&!e.repeat){if(state==='menu'&&menuBackAction){menuBackAction();return}pause();return}if(supported.has(e.code)){if(!keys.has(e.code))pressed.add(e.code);keys.add(e.code)}});window.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();pressed.clear()});
 canvas.addEventListener('pointerdown',e=>{if(matchPhase==='finisher'&&finishWinner&&finishLoser){if(Math.abs(finishWinner.x-finishLoser.x)<=100)executeFinisher();return}if(state!=='playing'||e.pointerType==='touch')return;if(e.button===0||e.button===2){e.preventDefault();canvas.focus();pressed.add('Mouse'+e.button)}});canvas.addEventListener('contextmenu',e=>e.preventDefault());$('restart').onclick=()=>state==='menu'?trainingMenu():reset();$('menuBtn').onclick=()=>openMenu();$('pause').onclick=pause;$('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';if(!muted)audio('jump')};$('full').onclick=toggleFullscreen;$('exitFull').onclick=toggleFullscreen;document.addEventListener('fullscreenchange',syncFullscreen);
-function syncFullscreen(){let active=!!document.fullscreenElement||$('shell').classList.contains('immersive');$('exitFull').hidden=!active;$('full').setAttribute('aria-pressed',String(active));$('full').textContent=active?'⛶ Sair da tela cheia':'⛶ Tela cheia';resizeCanvas();if(state==='playing')canvas.focus()}
-async function toggleFullscreen(){let shell=$('shell');if(document.fullscreenElement){await document.exitFullscreen();syncFullscreen();return}if(shell.classList.contains('immersive')){shell.classList.remove('immersive');document.body.classList.remove('game-immersive');syncFullscreen();return}try{if(!shell.requestFullscreen)throw Error('unsupported');await shell.requestFullscreen()}catch{shell.classList.add('immersive');document.body.classList.add('game-immersive')}syncFullscreen()}
+function syncFullscreen(){
+ const active=!!document.fullscreenElement,kb=navigator.keyboard;
+ // Chrome e Edge podem entregar Escape ao jogo durante a tela cheia.
+ try{
+  if(active&&typeof kb?.lock==='function'){const p=kb.lock(['Escape']);p?.catch(()=>{});}
+  else if(!active&&typeof kb?.unlock==='function')kb.unlock();
+ }catch{}
+ $('exitFull').hidden=!active;$('full').setAttribute('aria-pressed',String(active));
+ $('full').textContent=active?'⛶ Sair da tela cheia':'⛶ Tela cheia';
+ resizeCanvas();if(state==='playing')canvas.focus();
+}
+async function toggleFullscreen(){
+ try{
+  if(document.fullscreenElement){if(document.exitFullscreen)await document.exitFullscreen();}
+  else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+ }catch{} // Se o navegador recusar, o jogo continua na janela.
+ syncFullscreen();
+}
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(!keys.has(k))pressed.add(k);keys.add(k)});for(let evt of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(evt,()=>keys.delete(k))});
+
+(()=>{
+ const choice=document.getElementById('display-choice');if(!choice)return;
+ const buttons=[document.getElementById('choose-fullscreen'),document.getElementById('choose-window')];
+ let selected=0;
+ const focus=i=>{selected=i;buttons.forEach((b,n)=>b.classList.toggle('is-active',n===i));buttons[i].focus({preventScroll:true});};
+ const choose=async full=>{
+  if(full){try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();}catch{}}
+  choice.hidden=true;syncFullscreen();if(state==='playing')canvas.focus();
+ };
+ buttons[0].onclick=()=>choose(true);buttons[1].onclick=()=>choose(false);
+ buttons.forEach((b,i)=>b.addEventListener('pointerenter',()=>{selected=i;buttons.forEach((v,n)=>v.classList.toggle('is-active',n===i));}));
+ window.addEventListener('keydown',e=>{
+  if(choice.hidden)return;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','Escape'].includes(e.key)){
+   e.preventDefault();e.stopImmediatePropagation();
+   if(e.key==='Enter')buttons[selected].click();
+   else if(e.key==='Escape')buttons[1].click();
+   else focus(1-selected);
+  }
+ },true);
+ focus(0);
+})();
+window.addEventListener('pagehide',()=>{try{navigator.keyboard?.unlock?.()}catch{}});
