@@ -628,7 +628,16 @@ function drawDeniBoyNail(c,pose,pal){
  line(c,8,-1,bladeLength*.78,-.7,'#ffffff',1.2);
  c.restore();
 }
+// Folha de repouso enviada para DeniBoy, com seis quadros.
+const deniIdleSheet=new Image();
+deniIdleSheet.src=window.deniIdleData||'';
 function drawDeniBoy(c,p,portrait=false){
+ if(!portrait&&deniIdleSheet.complete&&deniIdleSheet.naturalWidth&&p.ground&&!p.attack&&!p.dodge&&!p.stun&&Math.abs(p.vx||0)<.75){
+  const sw=deniIdleSheet.naturalWidth/6,sy=deniIdleSheet.naturalHeight*170/756,sh=deniIdleSheet.naturalHeight*470/756;
+  const seq=[0,1,2,3,4,5,4,3,2,1],idx=seq[Math.floor(frame/9)%seq.length];
+  const scale=118/(deniIdleSheet.naturalHeight*445/756),dw=sw*scale,dh=sh*scale;
+  c.save();c.drawImage(deniIdleSheet,idx*sw,sy,sw,sh,-dw/2,30-dh+15*scale, dw,dh);c.restore();return true;
+ }
  if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
  const h=portrait?54:68,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
  const pose=deniBoyWeaponPose(p,portrait),baseY=portrait?-55:-42;
