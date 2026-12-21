@@ -660,6 +660,11 @@ function updateDeniAnimation(p){
  let next=p.stun?'hit':p.dodge?'dodge':p.dash?'dash':!p.ground?(Math.abs(p.vx||0)>2.5?'jumpMoving':'jump'):
   p.deniLanding?'landing':Math.abs(p.vx||0)>5.1?'run':Math.abs(p.vx||0)>.75?'walk':'idle';
  if(p.attack)next='attack';
+ // A fase dos passos acompanha a distância percorrida.
+ if(next==='walk'||next==='run'){
+  const stride=next==='walk'?105:155;
+  p.deniStridePhase=next===old?((p.deniStridePhase||0)+Math.abs(p.vx||0)/stride)%1:0;
+ }
  p.deniAge=next===old?(p.deniAge||0)+1:0;
  p.deniState=next;p.deniWasGround=p.ground;
 }
@@ -668,14 +673,17 @@ function drawDeniSheet(c,p){
  let sheet=getDeniSheet(key);if(!sheet.frames){sheet=getDeniSheet('idle');if(!sheet.frames)return false;}
  const count=sheet.frames.length,age=p.deniAge||0;
  let idx;
- if(key==='walk'||key==='run')idx=Math.floor(((p.run||0)/(Math.PI*2)%1)*count)%count;
+ if(key==='walk'||key==='run')idx=Math.floor((p.deniStridePhase||0)*count)%count;
  else if(key==='idle')idx=Math.floor(frame/7)%count;
  else if(key==='jump'||key==='jumpMoving')idx=age<2?3:(p.vy||0)<-7?4:(p.vy||0)<-2?5:(p.vy||0)<3?7:(p.vy||0)<8?8:9;
  else if(key==='dash'||key==='dodge')idx=clamp(Math.floor(age/2),0,count-1);
  else if(key==='landing')idx=clamp(Math.floor(age/2),0,count-1);
  else idx=clamp(Math.floor(age/3),0,count-1);
  const f=sheet.frames[idx]||sheet.frames[0],k=sheet.scale;
- c.save();c.drawImage(sheet.image,f.x,f.y,f.w,f.h,-f.w*k/2,30-(f.bottom-f.y)*k,f.w*k,f.h*k);c.restore();return true;
+ // Compensa a pequena diferença de altura dos pés na folha de caminhada.
+ const walkFeet=[389,389,389,389,382,387,389,389,389,389,385,389];
+ const foot=key==='walk'?walkFeet[idx]:388;
+ c.save();c.drawImage(sheet.image,f.x,f.y,f.w,f.h,-f.w*k/2,30-foot*k,f.w*k,f.h*k);c.restore();return true;
 }
 function drawDeniBoy(c,p,portrait=false){
  if(!portrait&&drawDeniSheet(c,p))return true;
@@ -1037,7 +1045,7 @@ function move(p,inp){
   }
   else if(p.dash){p.dash--;p.vx*=.965}
   else if(p.wallLock){p.vx*=.985}
-  else if(inp.x){if(!p.ground&&p.dashJump&&Math.sign(p.vx)===inp.x)p.vx=lerp(p.vx,inp.x*m.air,.045);else{let max=p.ground?(p.sprint?m.run*1.22:m.run):m.air,acc=p.ground?m.groundAccel:m.airAccel;p.vx=clamp(p.vx+inp.x*acc,-max,max)}if(Math.sign(p.vx)!==inp.x)p.sprint=false}
+  else if(inp.x){if(!p.ground&&p.dashJump&&Math.sign(p.vx)===inp.x)p.vx=lerp(p.vx,inp.x*m.air,.045);else{let max=p.ground?(p.sprint?m.run*1.22:((p.fighterId??p.i)===4?4.3:m.run)):m.air,acc=p.ground?m.groundAccel:m.airAccel;p.vx=clamp(p.vx+inp.x*acc,-max,max)}if(Math.sign(p.vx)!==inp.x)p.sprint=false}
   else{p.vx*=p.ground?m.groundBrake:m.airBrake;p.sprint=false}
   p.fastFall=!!(inp.down&&!p.ground&&!p.stun&&!p.wall&&(p.vy>=0||p.dashJump>0));
   p.vy+=p.fastFall?m.fastGravity:m.gravity;if(!p.stun)p.vy=Math.min(p.vy,p.fastFall?m.fastFall:m.fall)
