@@ -628,16 +628,66 @@ function drawDeniBoyNail(c,pose,pal){
  line(c,8,-1,bladeLength*.78,-.7,'#ffffff',1.2);
  c.restore();
 }
-// Folha de repouso enviada para DeniBoy, com seis quadros.
-const deniIdleSheet=new Image();
-deniIdleSheet.src=window.deniIdleData||'';
+// Folhas de animação fornecidas para DeniBoy.
+const deniSheetCache=Object.create(null);
+function getDeniSheet(key){
+ if(deniSheetCache[key])return deniSheetCache[key];
+ const entry=deniSheetCache[key]={frames:null};
+ const script=document.createElement('script');
+ script.src='lutadores/DeniBoy/sheets/'+key+'.js';
+ script.onload=()=>{
+  const src=window.deniSheets?.[key];if(!src)return;
+  const image=new Image();
+  image.onload=()=>{
+   const cols=6,rows=key==='hit'?1:2,w=image.naturalWidth,h=image.naturalHeight;
+   const cellW=w/cols,cellH=h/rows;
+   const temp=document.createElement('canvas');temp.width=w;temp.height=h;
+   const ctx=temp.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);
+   const rgba=ctx.getImageData(0,0,w,h).data,frames=[];
+   for(let i=0;i<cols*rows;i++){
+    const x0=Math.round(i%cols*cellW),x1=Math.round((i%cols+1)*cellW);
+    const y0=Math.round(Math.floor(i/cols)*cellH),y1=Math.round((Math.floor(i/cols)+1)*cellH);
+    let top=y1,bottom=y0;
+    for(let y=y0;y<y1;y++)for(let x=x0+2;x<x1-2;x++){
+     if(rgba[(y*w+x)*4+3]>110){top=Math.min(top,y);bottom=Math.max(bottom,y)}
+    }
+    frames.push({x:x0,y:y0,w:x1-x0,h:y1-y0,bottom:bottom>=top?bottom+1:y1,height:bottom>=top?bottom-top+1:y1-y0});
+   }
+   const heights=frames.map(f=>f.height).sort((a,b)=>a-b);
+   entry.scale=118/heights[Math.floor(heights.length/2)];entry.image=image;entry.frames=frames;
+  };
+  image.src=src;
+ };
+ document.head.append(script);return entry;
+}
+function updateDeniAnimation(p){
+ if((p.fighterId??p.i)!==4)return;
+ const old=p.deniState||'idle';
+ if(!p.ground)p.deniLanding=0;
+ else if(p.deniWasGround===false)p.deniLanding=12;
+ else p.deniLanding=Math.max(0,(p.deniLanding||0)-1);
+ let next=p.stun?'hit':p.dodge?'dodge':p.dash?'dash':!p.ground?(Math.abs(p.vx||0)>2.5?'jumpMoving':'jump'):
+  p.deniLanding?'landing':Math.abs(p.vx||0)>5.1?'run':Math.abs(p.vx||0)>.75?'walk':'idle';
+ if(p.attack)next='attack';
+ p.deniAge=next===old?(p.deniAge||0)+1:0;
+ p.deniState=next;p.deniWasGround=p.ground;
+}
+function drawDeniSheet(c,p){
+ const key=p.deniState||'idle';if(key==='attack')return false;
+ const sheet=getDeniSheet(key);if(!sheet.frames)return false;
+ const count=sheet.frames.length,age=p.deniAge||0;
+ let idx;
+ if(key==='walk'||key==='run')idx=Math.floor(((p.run||0)/(Math.PI*2)%1)*count)%count;
+ else if(key==='idle')idx=Math.floor(frame/7)%count;
+ else if(key==='jump'||key==='jumpMoving')idx=clamp(Math.floor(age/3),0,count-1);
+ else if(key==='dash'||key==='dodge')idx=clamp(Math.floor(age/2),0,count-1);
+ else if(key==='landing')idx=clamp(Math.floor(age/2),0,count-1);
+ else idx=clamp(Math.floor(age/3),0,count-1);
+ const f=sheet.frames[idx]||sheet.frames[0],k=sheet.scale;
+ c.save();c.drawImage(sheet.image,f.x,f.y,f.w,f.h,-f.w*k/2,30-(f.bottom-f.y)*k,f.w*k,f.h*k);c.restore();return true;
+}
 function drawDeniBoy(c,p,portrait=false){
- if(!portrait&&deniIdleSheet.complete&&deniIdleSheet.naturalWidth&&p.ground&&!p.attack&&!p.dodge&&!p.stun&&Math.abs(p.vx||0)<.75){
-  const sw=deniIdleSheet.naturalWidth/6,sy=deniIdleSheet.naturalHeight*170/756,sh=deniIdleSheet.naturalHeight*470/756;
-  const seq=[0,1,2,3,4,5,4,3,2,1],idx=seq[Math.floor(frame/9)%seq.length];
-  const scale=118/(deniIdleSheet.naturalHeight*445/756),dw=sw*scale,dh=sh*scale;
-  c.save();c.drawImage(deniIdleSheet,idx*sw,sy,sw,sh,-dw/2,30-dh+15*scale, dw,dh);c.restore();return true;
- }
+ if(!portrait&&drawDeniSheet(c,p))return true;
  if(!deniBoyArt.complete||!deniBoyArt.naturalWidth)return false;
  const h=portrait?54:68,w=h*(deniBoyArt.naturalWidth/deniBoyArt.naturalHeight);
  const pose=deniBoyWeaponPose(p,portrait),baseY=portrait?-55:-42;
@@ -1022,7 +1072,7 @@ function move(p,inp){
   const animSpeed=Math.abs(p.vx||0),animMode=!p.ground?'jump':animSpeed>5.1?'run':animSpeed>.75?'walk':'idle';
   if(animMode!==p.animMode){p.animMode=animMode;p.animTime=0}else p.animTime=(p.animTime||0)+1/60;
   if(p.ground)p.airTime=0;else p.airTime=(p.airTime||0)+1;
- updateMatheusAnimation(p);
+ updateMatheusAnimation(p);updateDeniAnimation(p);
  if(p.dodge||p.dash||p.stun&&Math.abs(p.vx)+Math.abs(p.vy)>10){p.trail.push({x:oldX,y:oldY,life:9});if(p.trail.length>9)p.trail.shift()}
  p.trail.forEach(t=>t.life--);p.trail=p.trail.filter(t=>t.life>0);
  // O limite de deslocamento coincide com as extremidades físicas do piso.
